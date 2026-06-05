@@ -1,18 +1,14 @@
-# ============================================================
-#  LocoIntel — config/settings.py
-#  Central config: DB connection, paths, sensor rules
-# ============================================================
-
 from dataclasses import dataclass, field
 from typing import Dict, Tuple
 import os
 
 # ── Database ────────────────────────────────────────────────
 DB_CONFIG = {
-    "server":   os.getenv("SSMS_SERVER",   "YOUR_SERVER_NAME"),
-    "database": os.getenv("SSMS_DATABASE", "YOUR_DB_NAME"),
-    "username": os.getenv("SSMS_USER",     "YOUR_USERNAME"),
-    "password": os.getenv("SSMS_PASSWORD", "YOUR_PASSWORD"),
+    "server":   os.getenv("NINJAS\SQLEXPRESS",   "YOUR_SERVER_NAME"),
+    "database": os.getenv("LotusLoco", "YOUR_DB_NAME"),
+    "Trusted_Connection=yes;"
+    #"username": os.getenv("SSMS_USER",     "YOUR_USERNAME"),
+    #"password": os.getenv("SSMS_PASSWORD", "YOUR_PASSWORD"),
     "driver":   "ODBC Driver 17 for SQL Server",
     "timeout":  30,
 }
