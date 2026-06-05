@@ -14,8 +14,8 @@ DB_CONFIG = {
 }
 
 # ── Table Names ─────────────────────────────────────────────
-TABLE_SIGNAL = "Loco_process_signals"   # 172-column telemetry table
-TABLE_FAULT  = "Lotus_LocoFaultData"    # fault records table
+TABLE_SIGNAL = "MASTER_Signal"   
+TABLE_FAULT  = "MASTER_FaultData"   
 
 # ── Output Paths ────────────────────────────────────────────
 OUTPUT_DIR          = "output"
