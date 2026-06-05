@@ -1,0 +1,37 @@
+# LocoIntel — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# ── Database ────────────────────────────────────────────────
+pyodbc
+sqlalchemy
+
+# ── Data Processing ──────────────────────────────────────────
+pandas
+numpy
+pyarrow      # Parquet read/write
+
+# ── ML & Feature Engineering ─────────────────────────────────
+scikit-learn
+lightgbm
+shap
+
+# ── Deep Learning (Anomaly Detection — Phase 4) ──────────────
+torch
+# pytorch-lightning==2.3.0   # uncomment for Phase 4
+
+# ── Survival Analysis (Phase 5 — future) ────────────────────
+# lifelines==0.27.8
+
+# ── API (Phase 2 backend) ────────────────────────────────────
+fastapi
+uvicorn[standard]
+pydantic
+
+# ── Testing ──────────────────────────────────────────────────
+pytest
+pytest-cov
+
+# ── Utilities ────────────────────────────────────────────────
+python-dotenv   # for .env config
+tqdm         # progress bars
+loguru         # better logging (optional)
