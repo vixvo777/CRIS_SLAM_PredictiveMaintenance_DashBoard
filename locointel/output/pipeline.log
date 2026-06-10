@@ -1,0 +1,65 @@
+2026-06-10 18:16:00 | INFO     | pipeline | ============================================================
+2026-06-10 18:16:00 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-10 18:16:00 | INFO     | pipeline |   Mode: CSV
+2026-06-10 18:16:00 | INFO     | pipeline | ============================================================
+2026-06-10 18:16:00 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-10 18:16:00 | INFO     | etl.ingestion | Loading signal CSV : D:\COding\Slam\SLAM PROJECT\locointel\locointel\tests\31604_signal.csv
+2026-06-10 18:16:31 | INFO     | etl.ingestion | Loading fault CSV  : D:\COding\Slam\SLAM PROJECT\locointel\locointel\tests\31604_fault.csv
+2026-06-10 18:16:31 | INFO     | etl.ingestion | Signal: 1,048,575 rows × 172 cols
+2026-06-10 18:16:31 | INFO     | etl.ingestion | Fault : 6,510 rows × 10 cols
+2026-06-10 18:16:31 | INFO     | etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-10 18:16:31 | INFO     | etl.ingestion | Fault  columns         : ['LPSDid', 'locoid', 'latitude', 'longitude', 'para1', 'para2', 'faulttime', 'Faulttype', 'lpstime', 'Vendor']
+2026-06-10 18:16:31 | INFO     | pipeline |   Raw signal: 1,048,575 rows | Raw fault: 6,510 rows
+2026-06-10 18:16:31 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-10 18:16:31 | INFO     | etl.cleaning | Signal cleaning start | shape: (1048575, 172)
+2026-06-10 18:16:41 | INFO     | etl.cleaning |   Imputation done | binary fills: 0
+2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Removing 1033008 duplicate (locoid, devicetime) rows
+2026-06-10 18:16:41 | INFO     | etl.cleaning | Signal cleaning done | shape: (15567, 172) | remaining nulls: 79,416
+2026-06-10 18:16:41 | INFO     | etl.cleaning | Fault cleaning start | shape: (6510, 10)
+2026-06-10 18:16:41 | INFO     | etl.cleaning |   LFDSlamRecordDate sample: ['01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:34', '01-06-2025 23:31']
+2026-06-10 18:16:41 | INFO     | etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Dropped 1063 rows (null datetime or Faulttype)
+2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Removing 4995 duplicate fault rows
+2026-06-10 18:16:41 | INFO     | etl.cleaning | Fault cleaning done | shape: (452, 12)
+2026-06-10 18:16:41 | INFO     | etl.cleaning |   Category distribution:
+fault_category
+other              240
+power_fault        183
+emergency_brake     23
+traction_fault       6
+2026-06-10 18:16:42 | INFO     | pipeline |   Saved: output/clean_signals.parquet
+2026-06-10 18:16:42 | INFO     | pipeline |   Saved: output/clean_faults.parquet
+2026-06-10 18:16:42 | INFO     | etl.fault_labeling |   Valid faults for matching: 452/452
+2026-06-10 18:16:42 | INFO     | etl.fault_labeling |   Matched: 218 | Unmatched: 234 | Rate: 48.2%
+2026-06-10 18:16:42 | INFO     | pipeline | 
+[STEP 4] Fault Window Labeling
+2026-06-10 18:16:42 | INFO     | etl.fault_labeling | Labeling windows | pre=60min | post=5min
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   Label distribution:
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     emergency_brake          : 879
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     normal                   : 11,883
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     other                    : 7,781
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     power_fault              : 4,199
+2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/merged_labeled.parquet
+2026-06-10 18:16:43 | INFO     | pipeline | 
+[STEP 5] Quality Report
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   total_signal_rows: 15567
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   total_fault_records: 452
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   matched_faults: 193
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   unmatched_faults: 259
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   match_rate_pct: 42.7
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   avg_match_delta_sec: 0.0
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   label_distribution: {'normal': 11883, 'other': 2779, 'power_fault': 730, 'emergency_brake': 175}
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   locos_with_data: ['31604']
+2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   date_range: {'start': '2025-06-02 05:02:00', 'end': '2025-07-30 11:49:00'}
+2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/quality_report.json
+2026-06-10 18:16:43 | INFO     | pipeline | 
+[STEP 6] Feature Engineering
+2026-06-10 18:16:43 | INFO     | etl.feature_engineering | Feature engineering start | shape: (15567, 179)
+2026-06-10 18:16:43 | INFO     | etl.feature_engineering | Feature engineering done | 170 new features | shape: (15567, 351)
+2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/features.parquet
+2026-06-10 18:16:43 | INFO     | pipeline | 
+============================================================
+2026-06-10 18:16:43 | INFO     | pipeline |   Pipeline Complete in 43.2s
+2026-06-10 18:16:43 | INFO     | pipeline | ============================================================

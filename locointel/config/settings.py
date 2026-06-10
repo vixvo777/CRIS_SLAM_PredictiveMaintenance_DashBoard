@@ -1,59 +1,67 @@
-from dataclasses import dataclass, field
-from typing import Dict, Tuple
+# ============================================================
+#  LocoIntel — config/settings.py
+# ============================================================
+
 import os
 
 # ── Database ────────────────────────────────────────────────
-DB_CONFIG = {
-    "server":   os.getenv("NINJAS\SQLEXPRESS",   "YOUR_SERVER_NAME"),
-    "database": os.getenv("LotusLoco", "YOUR_DB_NAME"),
-    "Trusted_Connection=yes;"
-    #"username": os.getenv("SSMS_USER",     "YOUR_USERNAME"),
-    #"password": os.getenv("SSMS_PASSWORD", "YOUR_PASSWORD"),
-    "driver":   "ODBC Driver 17 for SQL Server",
-    "timeout":  30,
-}
-
-# ── Table Names ─────────────────────────────────────────────
-TABLE_SIGNAL = "MASTER_Signal"   
-TABLE_FAULT  = "MASTER_FaultData"   
+        # NEW RMS table name
+# CSV file names (used when loading directly from files)
+SIGNAL_CSV_NAME = "rms_signaldata.csv"
+FAULT_CSV_NAME  = "rms_faultdata.csv"
 
 # ── Output Paths ────────────────────────────────────────────
-OUTPUT_DIR          = "output"
-CLEAN_SIGNAL_PATH   = f"{OUTPUT_DIR}/clean_signals.parquet"
-CLEAN_FAULT_PATH    = f"{OUTPUT_DIR}/clean_faults.parquet"
-MERGED_PATH         = f"{OUTPUT_DIR}/merged_labeled.parquet"
-FEATURES_PATH       = f"{OUTPUT_DIR}/features.parquet"
+OUTPUT_DIR        = "output"
+CLEAN_SIGNAL_PATH = f"{OUTPUT_DIR}/clean_signals.parquet"
+CLEAN_FAULT_PATH  = f"{OUTPUT_DIR}/clean_faults.parquet"
+MERGED_PATH       = f"{OUTPUT_DIR}/merged_labeled.parquet"
+FEATURES_PATH     = f"{OUTPUT_DIR}/features.parquet"
 
-# ── Timestamp Columns ───────────────────────────────────────
-SIGNAL_TIME_COL = "devicetime"          # full datetime in signal table
-SIGNAL_DATE_COL = "LPSSlamRecordDate"   # full datetime (backup)
-FAULT_TIME_COL  = "faulttime"           # time-only string e.g. "18:22.0"
-FAULT_DATE_COL  = "LFDSlamRecordDate"   # time-only string e.g. "18:46.6"
+# ── Timestamp Configuration ─────────────────────────────────
+#
+#  NEW RMS FORMAT (both tables):
+#    LPSSlamRecordDate (signal): "13-06-2025  15:28:07"
+#    LFDSlamRecordDate (fault):  "13-06-2025  15:28:20"
+#
+#  This is the PRIMARY timestamp column for both tables.
+#  We parse both with the same format: "%d-%m-%Y  %H:%M:%S"
+#  After parsing → stored in a unified column called "devicetime"
+
+SIGNAL_RAW_TS_COL  = "devicetime"   # raw column in signal CSV/table
+FAULT_RAW_TS_COL   = "faulttime"   # raw column in fault CSV/table
+UNIFIED_TS_COL     = "devicetime"          # after parsing, both use this name
+
+# Primary timestamp format for RMS files (DD-MM-YYYY  HH:MM:SS)
+RMS_DATETIME_FORMAT = "%d-%m-%Y  %H:%M:%S"
+
+# Fallback formats tried in order if primary fails
+RMS_DATETIME_FALLBACKS = [
+    "%d-%m-%Y %H:%M:%S",       # single space variant
+    "%d-%m-%Y  %H:%M",         # RMS without seconds (double space)
+    "%d-%m-%Y %H:%M",          # RMS without seconds (single space)
+    "%Y-%m-%d %H:%M:%S",       # ISO format
+    "%Y-%m-%d %H:%M:%S.%f",    # ISO with microseconds
+    "%Y-%m-%d %H:%M",    # ISO with microseconds
+]
 
 # Max seconds between a fault timestamp and nearest signal row
-FAULT_MATCH_TOLERANCE_SEC = 30
+FAULT_MATCH_TOLERANCE_SEC = 60   # 60s tolerance for RMS (slightly relaxed)
 
-# Window of signal data BEFORE a fault to use as training context
-PRE_FAULT_WINDOW_MIN = 60   # 60 minutes before fault
-POST_FAULT_WINDOW_MIN = 5   # 5 minutes after fault (for labeling buffer)
+# Pre-fault window for labeling
+PRE_FAULT_WINDOW_MIN  = 60
+POST_FAULT_WINDOW_MIN = 5
 
 # ── Sensor Validation Rules ─────────────────────────────────
-# Format: "column_name": (min_valid, max_valid)
+from typing import Dict, Tuple
+
 SENSOR_VALID_RANGES: Dict[str, Tuple[float, float]] = {
-    # Speed
     "gpsspeed":         (0,    160),
     "xspeedloco":       (0,    160),
-
-    # Battery
     "xu_battery":       (80,   135),
-
-    # Traction / braking demand  (-100 to 100 %)
     "ltedemand":        (-100, 100),
     "lbedemand":        (-100, 100),
     "lt_bdem_2_3":      (-100, 100),
     "lt_bdem_1_3":      (-100, 100),
-
-    # Brake pressures (bar)
     "xadrucktr_1":      (0,    12),
     "xadrucktr_2":      (0,    12),
     "xadrucksr_1":      (0,    12),
@@ -61,16 +69,12 @@ SENSOR_VALID_RANGES: Dict[str, Tuple[float, float]] = {
     "xpressurecv_1":    (0,    12),
     "xpressurecv_2":    (0,    12),
     "xprautobkln":      (0,    12),
-
-    # Motor temperatures (°C)
     "xtempmotor1_1":    (0,    150),
     "xtempmotor2_1":    (0,    150),
     "xtempmotor3_1":    (0,    150),
     "xtempmotor1_2":    (0,    150),
     "xtempmotor2_2":    (0,    150),
     "xtempmotor3_2":    (0,    150),
-
-    # Transformer temperatures (°C)
     "xatmp1oeltr_1":    (0,    120),
     "xatmp1oeltr_2":    (0,    120),
     "xatmp2oeltr_1":    (0,    120),
@@ -79,34 +83,21 @@ SENSOR_VALID_RANGES: Dict[str, Tuple[float, float]] = {
     "xatmp1oelsr_2":    (0,    120),
     "xatmp2oelsr_1":    (0,    120),
     "xatmp2oelsr_2":    (0,    120),
-
-    # Primary voltage / current
     "xuprim_1":         (200,  320),
     "xiprim_1":         (0,    50),
-
-    # Energy (kWh — cumulative counters, should only increase)
     "xenergkwh_plus":   (0,    1_000_000),
     "xenergkwh_minus":  (0,    1_000_000),
-
-    # Battery voltages for BUR boards (mV range ~3000–4200)
     "xuun_bur1":        (2800, 4500),
     "xuun_bur2":        (2800, 4500),
     "xuun_bur3":        (2800, 4500),
-
-    # Frequency
     "nsc1_xafun":       (45,   55),
     "nsc2_xafun":       (45,   55),
-
-    # GPS
-    "latitude":         (6,    38),    # India bounding box
+    "latitude":         (6,    38),
     "longitude":        (68,   98),
     "altitude":         (-100, 4000),
-
-    # Fault counter
     "faultnum":         (0,    9999),
 }
 
-# Binary (0/1) signal columns — any value outside {0,1} → NaN
 BINARY_SIGNAL_COLS = [
     "mcab2active", "mcab1active", "mprswpan1", "mprswpan2", "mvcb_on",
     "mprswbkcyl1", "mprswbkcyl2", "mparkbkapp", "lconstspeed",
@@ -127,41 +118,21 @@ BINARY_SIGNAL_COLS = [
     "bsubs013_off", "bsubs014_off", "bsubs015_off", "bsubs016_off",
     "bsubs017_off", "bsubs018_off", "bsubs019_off",
     "mtrcctract1", "mtrcctract2",
-    "xte_be_loco", "xangtrans",
+    
 ]
 
-# Max forward-fill duration for continuous sensors
 MAX_FFILL_SECONDS = 30
 
-# Fault categories for multi-class prediction model
 FAULT_CATEGORIES = {
-    "emergency_brake": [
-        "air brake emergency",
-        "vcd emergency",
-        "emergency brake",
-        "emg brake",
-    ],
-    "traction_fault": [
-        "traction",
-        "agt traction",
-        "tractive",
-        "tm isolation",
-        "tm fault",
-        "pec",
-    ],
-    "power_fault": [
-        "vcb",
-        "pantograph",
-        "power",
-        "transformer",
-        "converter",
-        "slg",
-    ],
-    "communication_fault": [
-        "commu",
-        "communication",
-        "node",
-        "dist commu",
-    ],
-    "other": [],   # catch-all
+    "emergency_brake": ["air brake emergency", "vcd emergency", "emergency brake", "emg brake"],
+    "traction_fault":  ["traction", "agt traction", "tractive", "tm isolation", "tm fault", "pec"],
+    "power_fault":     ["vcb", "pantograph", "power", "transformer", "converter", "slg"],
+    "communication_fault": ["commu", "communication", "node", "dist commu"],
+    "other": [],
 }
+
+# ── Backward-compatible aliases (used throughout etl/) ───────
+SIGNAL_TIME_COL  = UNIFIED_TS_COL          # "devicetime"
+SIGNAL_DATE_COL  = SIGNAL_RAW_TS_COL       # "LPSSlamRecordDate"
+FAULT_TIME_COL   = FAULT_RAW_TS_COL        # "LFDSlamRecordDate"
+FAULT_DATE_COL   = FAULT_RAW_TS_COL        # same column for fault
