@@ -31,3 +31,12 @@ locointel/output/
 *.csv
 *.xlsx
 *.zip
+
+# Generated outputs
+output/
+locointel/output/
+
+# Data files
+*.parquet
+*.csv
+*.zip
