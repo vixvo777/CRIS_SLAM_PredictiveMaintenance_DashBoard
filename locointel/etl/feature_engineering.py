@@ -7,7 +7,7 @@
 import pandas as pd
 import numpy as np
 import logging
-from config.settings import SIGNAL_TIME_COL
+from locointel.config.settings import SIGNAL_TIME_COL
 
 logger = logging.getLogger(__name__)
 

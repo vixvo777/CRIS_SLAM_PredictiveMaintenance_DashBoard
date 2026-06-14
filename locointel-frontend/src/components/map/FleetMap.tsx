@@ -1,9 +1,7 @@
 "use client";
 // ============================================================
 //  LocoIntel — FleetMap.tsx
-//  Interactive fleet map using Leaflet + React-Leaflet
-//  Shows all locos as color-coded markers by health status
-//  Click → shows loco popup with health + route
+//  Fixed: Leaflet double-init error in React StrictMode
 // ============================================================
 
 import { useEffect, useRef, useState } from "react";
@@ -12,12 +10,11 @@ import { STATUS_COLORS } from "@/lib/health";
 import { getLocoRoute } from "@/lib/api";
 
 interface FleetMapProps {
-  locos:            LocoOverview[];
-  selectedLocoid:   string | null;
-  onSelectLoco:     (locoid: string) => void;
+  locos:          LocoOverview[];
+  selectedLocoid: string | null;
+  onSelectLoco:   (locoid: string) => void;
 }
 
-// Dynamically import Leaflet (SSR-safe)
 export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetMapProps) {
   const mapRef     = useRef<any>(null);
   const mapDivRef  = useRef<HTMLDivElement>(null);
@@ -25,28 +22,32 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
   const routeRef   = useRef<any>(null);
   const [mapReady, setMapReady] = useState(false);
 
-  // ── Initialize Leaflet map ─────────────────────────────────
+  // ── Initialize map ───────────────────────────────────────
   useEffect(() => {
-    if (mapRef.current || !mapDivRef.current) return;
+    if (!mapDivRef.current) return;
+    // Already initialized — skip (fixes React StrictMode double-mount)
+    if (mapRef.current) return;
+    // Leaflet sets _leaflet_id on the container div when initialized
+    if ((mapDivRef.current as any)._leaflet_id) return;
+
+    let map: any = null;
 
     const init = async () => {
       const L = (await import("leaflet")).default;
       await import("leaflet/dist/leaflet.css");
 
-      const map = L.map(mapDivRef.current!, {
-        center: [22.5, 82.0],    // Central India (loco operating region)
+      // Double-check after async gap
+      if (mapRef.current || (mapDivRef.current as any)?._leaflet_id) return;
+
+      map = L.map(mapDivRef.current!, {
+        center: [22.5, 82.0],
         zoom:   6,
         zoomControl: true,
       });
 
-      // Dark tile layer (Carto Dark Matter)
       L.tileLayer(
         "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        {
-          attribution: "© OpenStreetMap © CARTO",
-          subdomains:  "abcd",
-          maxZoom:     19,
-        }
+        { attribution: "© OpenStreetMap © CARTO", subdomains: "abcd", maxZoom: 19 }
       ).addTo(map);
 
       mapRef.current = map;
@@ -54,80 +55,64 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
     };
 
     init();
+
     return () => {
-      mapRef.current?.remove();
-      mapRef.current = null;
+      // Cleanup on unmount
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markersRef.current = {};
+        setMapReady(false);
+      }
     };
   }, []);
 
-  // ── Render / update markers ────────────────────────────────
+  // ── Render markers ───────────────────────────────────────
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
 
-    const init = async () => {
-      const L = (await import("leaflet")).default;
+    const update = async () => {
+      const L   = (await import("leaflet")).default;
       const map = mapRef.current;
 
       locos.forEach((loco) => {
         if (!loco.latitude || !loco.longitude) return;
 
-        const color   = STATUS_COLORS[loco.health.status];
-        const isSelected = loco.locoid === selectedLocoid;
-        const size    = isSelected ? 22 : 16;
+        const color    = STATUS_COLORS[loco.health.status];
+        const selected = loco.locoid === selectedLocoid;
+        const size     = selected ? 22 : 16;
 
-        // Custom SVG marker
         const icon = L.divIcon({
           className: "",
-          html: `
-            <div style="
-              width:${size}px; height:${size}px;
-              background:${color};
-              border-radius:50%;
-              border: ${isSelected ? "3px solid white" : "2px solid rgba(255,255,255,0.4)"};
-              box-shadow: 0 0 ${isSelected ? "12px" : "6px"} ${color};
-              display:flex; align-items:center; justify-content:center;
-              transition: all 0.2s;
-            ">
-              ${loco.speed_kmh > 2 ? `<div style="
-                width:0; height:0;
-                border-left:4px solid transparent;
-                border-right:4px solid transparent;
-                border-bottom:7px solid white;
-                opacity:0.9;
-              "></div>` : `<div style="width:4px;height:4px;background:white;border-radius:50%;"></div>`}
-            </div>`,
+          html: `<div style="
+            width:${size}px;height:${size}px;
+            background:${color};border-radius:50%;
+            border:${selected ? "3px solid white" : "2px solid rgba(255,255,255,0.4)"};
+            box-shadow:0 0 ${selected ? 12 : 6}px ${color};
+            cursor:pointer;
+          "></div>`,
           iconSize:   [size, size],
           iconAnchor: [size / 2, size / 2],
         });
 
-        const popup = L.popup({ className: "loco-popup" }).setContent(`
-          <div style="
-            background:#0f172a; color:#e2e8f0;
-            padding:12px 14px; border-radius:8px;
-            font-family: system-ui, sans-serif; font-size:13px;
-            border: 1px solid ${color}40;
-            min-width: 180px;
-          ">
-            <div style="font-weight:700; font-size:14px; color:${color}; margin-bottom:8px;">
+        const popupHtml = `
+          <div style="background:#0f172a;color:#e2e8f0;padding:12px 14px;
+            border-radius:8px;font-family:system-ui,sans-serif;font-size:13px;
+            border:1px solid ${color}40;min-width:180px;">
+            <div style="font-weight:700;font-size:14px;color:${color};margin-bottom:8px;">
               🚂 Loco ${loco.locoid}
             </div>
-            <div style="display:grid; gap:4px;">
-              <div>Status: <span style="color:${color}; font-weight:600;">${loco.health.status}</span></div>
-              <div>Health: <span style="color:#f1f5f9; font-weight:600;">${loco.health.composite.toFixed(1)}</span>/100</div>
-              <div>Speed: <span style="color:#7dd3fc;">${loco.speed_kmh.toFixed(1)} km/h</span></div>
-              <div>Faults: <span style="color:#fca5a5;">${loco.faultnum}</span></div>
-            </div>
-            <button
-              onclick="window.selectLoco('${loco.locoid}')"
-              style="
-                margin-top:10px; width:100%;
-                background:${color}20; border:1px solid ${color}60;
-                color:${color}; padding:5px; border-radius:5px;
-                cursor:pointer; font-size:12px; font-weight:600;
-              "
-            >View Details →</button>
-          </div>
-        `);
+            <div>Status: <span style="color:${color};font-weight:600;">${loco.health.status}</span></div>
+            <div>Health: <b>${loco.health.composite.toFixed(1)}</b>/100</div>
+            <div>Speed: <span style="color:#7dd3fc;">${loco.speed_kmh.toFixed(1)} km/h</span></div>
+            <div>Faults: <span style="color:#fca5a5;">${loco.faultnum}</span></div>
+            <button onclick="window.__selectLoco('${loco.locoid}')"
+              style="margin-top:10px;width:100%;background:${color}20;
+              border:1px solid ${color}60;color:${color};padding:5px;
+              border-radius:5px;cursor:pointer;font-size:12px;font-weight:600;">
+              View Details →
+            </button>
+          </div>`;
 
         if (markersRef.current[loco.locoid]) {
           markersRef.current[loco.locoid]
@@ -136,20 +121,18 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
         } else {
           const marker = L.marker([loco.latitude, loco.longitude], { icon })
             .addTo(map)
-            .bindPopup(popup);
+            .bindPopup(L.popup({ className: "loco-popup" }).setContent(popupHtml));
           marker.on("click", () => onSelectLoco(loco.locoid));
           markersRef.current[loco.locoid] = marker;
         }
       });
     };
 
-    init();
-
-    // Bridge popup button to React
-    (window as any).selectLoco = onSelectLoco;
+    (window as any).__selectLoco = onSelectLoco;
+    update();
   }, [locos, mapReady, selectedLocoid, onSelectLoco]);
 
-  // ── Draw route when loco selected ─────────────────────────
+  // ── Draw route ───────────────────────────────────────────
   useEffect(() => {
     if (!mapReady || !mapRef.current || !selectedLocoid) return;
 
@@ -157,26 +140,18 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
       const L   = (await import("leaflet")).default;
       const map = mapRef.current;
 
-      // Remove previous route
       if (routeRef.current) {
         map.removeLayer(routeRef.current);
         routeRef.current = null;
       }
 
       try {
-        const { points } = await getLocoRoute(selectedLocoid, 6);
+        const { points } = await getLocoRoute(selectedLocoid, 72);
         if (points.length < 2) return;
-
         const latlngs = points.map((p: RoutePoint) => [p.lat, p.lng] as [number, number]);
-
         routeRef.current = L.polyline(latlngs, {
-          color:   "#7dd3fc",
-          weight:  3,
-          opacity: 0.7,
-          dashArray: "6, 4",
+          color: "#7dd3fc", weight: 3, opacity: 0.7, dashArray: "6,4",
         }).addTo(map);
-
-        // Fly to route bounds
         map.flyToBounds(routeRef.current.getBounds(), { padding: [40, 40], duration: 1.2 });
       } catch (e) {
         console.error("Route load failed:", e);
@@ -189,21 +164,27 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
   return (
     <div className="relative w-full h-full">
       <div ref={mapDivRef} className="w-full h-full rounded-xl" />
-      {/* Map legend */}
-      <div className="absolute bottom-4 left-4 bg-slate-900/90 backdrop-blur border border-slate-700 rounded-lg px-3 py-2 text-xs space-y-1 z-[1000]">
+      {/* Legend */}
+      <div className="absolute bottom-4 left-4 bg-slate-900/90 backdrop-blur
+        border border-slate-700 rounded-lg px-3 py-2 text-xs space-y-1 z-[1000]">
         {(["GOOD", "WARNING", "CRITICAL"] as const).map((s) => (
           <div key={s} className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full inline-block"
-              style={{ background: STATUS_COLORS[s], boxShadow: `0 0 6px ${STATUS_COLORS[s]}` }}
-            />
+              style={{ background: STATUS_COLORS[s], boxShadow: `0 0 6px ${STATUS_COLORS[s]}` }} />
             <span className="text-slate-300">{s}</span>
           </div>
         ))}
-        <div className="flex items-center gap-2 pt-1 border-t border-slate-700">
-          <span className="text-slate-500">━━</span>
-          <span className="text-slate-400">Route (6h)</span>
-        </div>
       </div>
+      {/* No data message */}
+      {mapReady && locos.filter(l => l.latitude && l.longitude).length === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="bg-slate-900/80 border border-slate-700 rounded-xl px-6 py-4 text-center">
+            <div className="text-2xl mb-2">🚂</div>
+            <div className="text-slate-300 font-semibold">No GPS data available</div>
+            <div className="text-slate-500 text-xs mt-1">Locos may not have latitude/longitude in dataset</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

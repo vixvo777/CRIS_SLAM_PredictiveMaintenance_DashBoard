@@ -16,11 +16,11 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 
-from etl.ingestion import load_from_csv
-from etl.cleaning import clean_signal_data, clean_fault_data
-from etl.fault_labeling import merge_fault_signal, create_labeled_windows, generate_merge_quality_report
-from etl.feature_engineering import engineer_features
-from config.settings import (
+from locointel.etl.ingestion import load_from_csv
+from locointel.etl.cleaning import clean_signal_data, clean_fault_data
+from locointel.etl.fault_labeling import merge_fault_signal, create_labeled_windows, generate_merge_quality_report
+from locointel.etl.feature_engineering import engineer_features
+from locointel.config.settings import (
     OUTPUT_DIR,
     CLEAN_SIGNAL_PATH,
     CLEAN_FAULT_PATH,
@@ -34,7 +34,7 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler("output/pipeline.log", mode="a"),
+        logging.FileHandler("locointel/output/pipeline.log", mode="a"),
     ]
 )
 logger = logging.getLogger("pipeline")

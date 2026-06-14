@@ -18,8 +18,8 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-from models.anomaly_detector import train, score_dataframe, load_model
-from config.settings import FEATURES_PATH, CLEAN_SIGNAL_PATH
+from locointel.models.anomaly_detector import train, score_dataframe, load_model
+from locointel.config.settings import FEATURES_PATH, CLEAN_SIGNAL_PATH
 
 logging.basicConfig(
     level=logging.INFO,
@@ -103,6 +103,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.csv:
-        args.input = "/mnt/user-data/uploads/Loco_process_signals_25092025_05102025.csv"
+        args.input = "tests/31604_signal.csv"
 
     main(args)

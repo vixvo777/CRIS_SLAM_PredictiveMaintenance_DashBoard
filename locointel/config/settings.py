@@ -7,15 +7,15 @@ import os
 # ── Database ────────────────────────────────────────────────
         # NEW RMS table name
 # CSV file names (used when loading directly from files)
-SIGNAL_CSV_NAME = "rms_signaldata.csv"
-FAULT_CSV_NAME  = "rms_faultdata.csv"
+SIGNAL_CSV_NAME = "31604_signal.csv"
+FAULT_CSV_NAME  = "31604_fault.csv"
 
 # ── Output Paths ────────────────────────────────────────────
-OUTPUT_DIR        = "output"
-CLEAN_SIGNAL_PATH = f"{OUTPUT_DIR}/clean_signals.parquet"
-CLEAN_FAULT_PATH  = f"{OUTPUT_DIR}/clean_faults.parquet"
-MERGED_PATH       = f"{OUTPUT_DIR}/merged_labeled.parquet"
-FEATURES_PATH     = f"{OUTPUT_DIR}/features.parquet"
+OUTPUT_DIR        = "D:/COding/Slam/SLAM PROJECT/locointel/output"
+CLEAN_SIGNAL_PATH = "D:/COding/Slam/SLAM PROJECT/locointel/output/clean_signals.parquet"
+CLEAN_FAULT_PATH  = "D:/COding/Slam/SLAM PROJECT/locointel/output/clean_faults.parquet"
+MERGED_PATH       = "D:/COding/Slam/SLAM PROJECT/locointel/output/merged_labeled.parquet"
+FEATURES_PATH     = "D:/COding/Slam/SLAM PROJECT/locointel/output/features.parquet"
 
 # ── Timestamp Configuration ─────────────────────────────────
 #
@@ -45,7 +45,7 @@ RMS_DATETIME_FALLBACKS = [
 ]
 
 # Max seconds between a fault timestamp and nearest signal row
-FAULT_MATCH_TOLERANCE_SEC = 60   # 60s tolerance for RMS (slightly relaxed)
+FAULT_MATCH_TOLERANCE_SEC = 300   # 60s tolerance for RMS (slightly relaxed)
 
 # Pre-fault window for labeling
 PRE_FAULT_WINDOW_MIN  = 60

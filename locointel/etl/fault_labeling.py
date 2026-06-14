@@ -7,7 +7,7 @@
 import pandas as pd
 import numpy as np
 import logging
-from config.settings import (
+from locointel.config.settings import (
     SIGNAL_TIME_COL,
     FAULT_MATCH_TOLERANCE_SEC,
     PRE_FAULT_WINDOW_MIN,
@@ -26,8 +26,8 @@ def merge_fault_signal(
     Uses vectorised pd.merge_asof — fast even for 1M+ rows.
 
     Adds to signal_df:
-      matched_fault_id       (LPSDid)
-      matched_fault_text     (Faulttype)
+      matched_fault_id       (LFDId)
+      matched_fault_text     (errorinfo2)
       matched_fault_category (fault_category)
       fault_match_delta_sec  (seconds between signal row and fault)
     """
@@ -58,7 +58,7 @@ def merge_fault_signal(
         flt_sorted = flt_grp.sort_values("fault_datetime")
 
         merged = pd.merge_asof(
-            flt_sorted[["LPSDid", "fault_datetime", "Faulttype", "fault_category"]],
+            flt_sorted[["LFDId", "fault_datetime", "errorinfo2", "fault_category"]],
             sig_sorted[[SIGNAL_TIME_COL]].reset_index(),   # keep original index
             left_on="fault_datetime",
             right_on=SIGNAL_TIME_COL,
@@ -69,8 +69,8 @@ def merge_fault_signal(
         for _, row in merged.dropna(subset=["index"]).iterrows():
             idx   = int(row["index"])
             delta = abs((row["fault_datetime"] - row[SIGNAL_TIME_COL]).total_seconds())
-            signal_df.loc[idx, "matched_fault_id"]       = row["LPSDid"]
-            signal_df.loc[idx, "matched_fault_text"]     = row["Faulttype"]
+            signal_df.loc[idx, "matched_fault_id"]       = row["LFDId"]
+            signal_df.loc[idx, "matched_fault_text"]     = row["errorinfo2"]
             signal_df.loc[idx, "matched_fault_category"] = row["fault_category"]
             signal_df.loc[idx, "fault_match_delta_sec"]  = delta
             match_count += 1
@@ -94,7 +94,7 @@ def create_labeled_windows(
     Adds:
       label            (fault_category or "normal")
       minutes_to_fault (minutes until next fault, NaN if normal)
-      fault_label_id   (LPSDid of the causative fault)
+      fault_label_id   (LFDId of the causative fault)
     """
     logger.info(f"Labeling windows | pre={window_min_before}min | post={window_min_after}min")
 
@@ -114,7 +114,7 @@ def create_labeled_windows(
         loco     = str(frow["locoid"])
         f_time   = frow["fault_datetime"]
         category = frow["fault_category"]
-        fid      = frow["LPSDid"]
+        fid      = frow["LFDId"]
 
         loco_mask = df["locoid"].astype(str) == loco
         time_mask = (

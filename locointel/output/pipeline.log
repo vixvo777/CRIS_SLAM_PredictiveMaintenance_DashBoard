@@ -1,65 +1,385 @@
-2026-06-10 18:16:00 | INFO     | pipeline | ============================================================
-2026-06-10 18:16:00 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
-2026-06-10 18:16:00 | INFO     | pipeline |   Mode: CSV
-2026-06-10 18:16:00 | INFO     | pipeline | ============================================================
-2026-06-10 18:16:00 | INFO     | pipeline | 
+2026-06-14 13:06:36 | INFO     | pipeline | ============================================================
+2026-06-14 13:06:36 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 13:06:36 | INFO     | pipeline |   Mode: CSV
+2026-06-14 13:06:36 | INFO     | pipeline | ============================================================
+2026-06-14 13:06:36 | INFO     | pipeline | 
 [STEP 1] Data Ingestion
-2026-06-10 18:16:00 | INFO     | etl.ingestion | Loading signal CSV : D:\COding\Slam\SLAM PROJECT\locointel\locointel\tests\31604_signal.csv
-2026-06-10 18:16:31 | INFO     | etl.ingestion | Loading fault CSV  : D:\COding\Slam\SLAM PROJECT\locointel\locointel\tests\31604_fault.csv
-2026-06-10 18:16:31 | INFO     | etl.ingestion | Signal: 1,048,575 rows × 172 cols
-2026-06-10 18:16:31 | INFO     | etl.ingestion | Fault : 6,510 rows × 10 cols
-2026-06-10 18:16:31 | INFO     | etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
-2026-06-10 18:16:31 | INFO     | etl.ingestion | Fault  columns         : ['LPSDid', 'locoid', 'latitude', 'longitude', 'para1', 'para2', 'faulttime', 'Faulttype', 'lpstime', 'Vendor']
-2026-06-10 18:16:31 | INFO     | pipeline |   Raw signal: 1,048,575 rows | Raw fault: 6,510 rows
-2026-06-10 18:16:31 | INFO     | pipeline | 
+2026-06-14 13:06:36 | INFO     | locointel.etl.ingestion | Loading signal CSV : tests\31604_signal.csv
+2026-06-14 13:08:14 | INFO     | pipeline | ============================================================
+2026-06-14 13:08:14 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 13:08:14 | INFO     | pipeline |   Mode: CSV
+2026-06-14 13:08:14 | INFO     | pipeline | ============================================================
+2026-06-14 13:08:14 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 13:08:14 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 13:12:04 | INFO     | pipeline | ============================================================
+2026-06-14 13:12:04 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 13:12:04 | INFO     | pipeline |   Mode: CSV
+2026-06-14 13:12:04 | INFO     | pipeline | ============================================================
+2026-06-14 13:12:04 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 13:12:04 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 13:12:04 | INFO     | locointel.etl.ingestion |   File size : 4613.6 MB  |  chunk size: 200,000 rows
+2026-06-14 13:12:09 | INFO     | locointel.etl.ingestion |   Chunk   1: 200,000 rows read  (running total: 200,000)
+2026-06-14 13:12:14 | INFO     | locointel.etl.ingestion |   Chunk   2: 200,000 rows read  (running total: 400,000)
+2026-06-14 13:12:17 | INFO     | locointel.etl.ingestion |   Chunk   3: 200,000 rows read  (running total: 600,000)
+2026-06-14 13:12:21 | INFO     | locointel.etl.ingestion |   Chunk   4: 200,000 rows read  (running total: 800,000)
+2026-06-14 13:12:25 | INFO     | locointel.etl.ingestion |   Chunk   5: 200,000 rows read  (running total: 1,000,000)
+2026-06-14 13:12:30 | INFO     | locointel.etl.ingestion |   Chunk   6: 200,000 rows read  (running total: 1,200,000)
+2026-06-14 13:12:34 | INFO     | locointel.etl.ingestion |   Chunk   7: 200,000 rows read  (running total: 1,400,000)
+2026-06-14 13:12:38 | INFO     | locointel.etl.ingestion |   Chunk   8: 200,000 rows read  (running total: 1,600,000)
+2026-06-14 13:12:41 | INFO     | locointel.etl.ingestion |   Chunk   9: 200,000 rows read  (running total: 1,800,000)
+2026-06-14 13:12:44 | INFO     | locointel.etl.ingestion |   Chunk  10: 200,000 rows read  (running total: 2,000,000)
+2026-06-14 13:12:47 | INFO     | locointel.etl.ingestion |   Chunk  11: 200,000 rows read  (running total: 2,200,000)
+2026-06-14 13:12:51 | INFO     | locointel.etl.ingestion |   Chunk  12: 200,000 rows read  (running total: 2,400,000)
+2026-06-14 13:12:54 | INFO     | locointel.etl.ingestion |   Chunk  13: 200,000 rows read  (running total: 2,600,000)
+2026-06-14 13:12:58 | INFO     | locointel.etl.ingestion |   Chunk  14: 200,000 rows read  (running total: 2,800,000)
+2026-06-14 13:13:01 | INFO     | locointel.etl.ingestion |   Chunk  15: 200,000 rows read  (running total: 3,000,000)
+2026-06-14 13:13:04 | INFO     | locointel.etl.ingestion |   Chunk  16: 200,000 rows read  (running total: 3,200,000)
+2026-06-14 13:13:08 | INFO     | locointel.etl.ingestion |   Chunk  17: 200,000 rows read  (running total: 3,400,000)
+2026-06-14 13:13:11 | INFO     | locointel.etl.ingestion |   Chunk  18: 200,000 rows read  (running total: 3,600,000)
+2026-06-14 13:13:14 | INFO     | locointel.etl.ingestion |   Chunk  19: 200,000 rows read  (running total: 3,800,000)
+2026-06-14 13:13:17 | INFO     | locointel.etl.ingestion |   Chunk  20: 200,000 rows read  (running total: 4,000,000)
+2026-06-14 13:13:21 | INFO     | locointel.etl.ingestion |   Chunk  21: 200,000 rows read  (running total: 4,200,000)
+2026-06-14 13:13:24 | INFO     | locointel.etl.ingestion |   Chunk  22: 200,000 rows read  (running total: 4,400,000)
+2026-06-14 13:13:27 | INFO     | locointel.etl.ingestion |   Chunk  23: 200,000 rows read  (running total: 4,600,000)
+2026-06-14 13:13:31 | INFO     | locointel.etl.ingestion |   Chunk  24: 200,000 rows read  (running total: 4,800,000)
+2026-06-14 13:13:34 | INFO     | locointel.etl.ingestion |   Chunk  25: 200,000 rows read  (running total: 5,000,000)
+2026-06-14 13:13:37 | INFO     | locointel.etl.ingestion |   Chunk  26: 200,000 rows read  (running total: 5,200,000)
+2026-06-14 13:13:40 | INFO     | locointel.etl.ingestion |   Chunk  27: 200,000 rows read  (running total: 5,400,000)
+2026-06-14 13:13:43 | INFO     | locointel.etl.ingestion |   Chunk  28: 200,000 rows read  (running total: 5,600,000)
+2026-06-14 13:13:46 | INFO     | locointel.etl.ingestion |   Chunk  29: 200,000 rows read  (running total: 5,800,000)
+2026-06-14 13:13:48 | INFO     | locointel.etl.ingestion |   Chunk  30: 200,000 rows read  (running total: 6,000,000)
+2026-06-14 13:13:51 | INFO     | locointel.etl.ingestion |   Chunk  31: 200,000 rows read  (running total: 6,200,000)
+2026-06-14 13:13:52 | INFO     | locointel.etl.ingestion |   Chunk  32: 32,575 rows read  (running total: 6,232,575)
+2026-06-14 13:13:52 | INFO     | locointel.etl.ingestion |   Concatenating 32 chunk(s) …
+2026-06-14 13:17:47 | INFO     | pipeline | ============================================================
+2026-06-14 13:17:47 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 13:17:47 | INFO     | pipeline |   Mode: CSV
+2026-06-14 13:17:47 | INFO     | pipeline | ============================================================
+2026-06-14 13:17:47 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 13:17:47 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 13:17:47 | INFO     | locointel.etl.ingestion |   File: 31604_signal.csv  (4613.6 MB)  |  chunk: 50,000 rows
+2026-06-14 13:19:51 | INFO     | locointel.etl.ingestion |   Reading 125 Parquet parts back as one DataFrame …
+2026-06-14 13:22:16 | INFO     | locointel.etl.ingestion |   Temp Parquet parts cleaned up
+2026-06-14 13:38:34 | INFO     | pipeline | ============================================================
+2026-06-14 13:38:34 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 13:38:34 | INFO     | pipeline |   Mode: CSV
+2026-06-14 13:38:34 | INFO     | pipeline | ============================================================
+2026-06-14 13:38:34 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 13:38:34 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 13:38:34 | INFO     | locointel.etl.ingestion |   File: 31604_signal.csv  (4613.6 MB)  |  chunk: 50,000 rows
+2026-06-14 13:40:22 | INFO     | locointel.etl.ingestion |   Reading 125 Parquet parts back as one DataFrame …
+2026-06-14 13:46:00 | INFO     | locointel.etl.ingestion |   Temp Parquet parts cleaned up
+2026-06-14 14:01:48 | INFO     | pipeline | ============================================================
+2026-06-14 14:01:48 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 14:01:48 | INFO     | pipeline |   Mode: CSV
+2026-06-14 14:01:48 | INFO     | pipeline | ============================================================
+2026-06-14 14:01:48 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 14:01:48 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 14:02:05 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 14:02:05 | INFO     | locointel.etl.ingestion | Signal: 1,048,575 rows × 172 cols
+2026-06-14 14:02:05 | INFO     | locointel.etl.ingestion | Fault : 6,510 rows × 10 cols
+2026-06-14 14:02:05 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 14:02:05 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LPSDid', 'locoid', 'latitude', 'longitude', 'para1', 'para2', 'faulttime', 'Faulttype', 'lpstime', 'Vendor']
+2026-06-14 14:02:05 | INFO     | pipeline |   Raw signal: 1,048,575 rows | Raw fault: 6,510 rows
+2026-06-14 14:02:05 | INFO     | pipeline | 
 [STEP 2] Data Cleaning
-2026-06-10 18:16:31 | INFO     | etl.cleaning | Signal cleaning start | shape: (1048575, 172)
-2026-06-10 18:16:41 | INFO     | etl.cleaning |   Imputation done | binary fills: 0
-2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Removing 1033008 duplicate (locoid, devicetime) rows
-2026-06-10 18:16:41 | INFO     | etl.cleaning | Signal cleaning done | shape: (15567, 172) | remaining nulls: 79,416
-2026-06-10 18:16:41 | INFO     | etl.cleaning | Fault cleaning start | shape: (6510, 10)
-2026-06-10 18:16:41 | INFO     | etl.cleaning |   LFDSlamRecordDate sample: ['01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:34', '01-06-2025 23:31']
-2026-06-10 18:16:41 | INFO     | etl.cleaning |   Format detected: full datetime (RMS)
-2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Dropped 1063 rows (null datetime or Faulttype)
-2026-06-10 18:16:41 | WARNING  | etl.cleaning |   Removing 4995 duplicate fault rows
-2026-06-10 18:16:41 | INFO     | etl.cleaning | Fault cleaning done | shape: (452, 12)
-2026-06-10 18:16:41 | INFO     | etl.cleaning |   Category distribution:
+2026-06-14 14:02:05 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (1048575, 172)
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 14:02:11 | WARNING  | locointel.etl.cleaning |   Removing 1033008 duplicate (locoid, devicetime) rows
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (15567, 172) | remaining nulls: 79,416
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (6510, 10)
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:31', '01-06-2025 23:34', '01-06-2025 23:31']
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 14:02:11 | WARNING  | locointel.etl.cleaning |   Dropped 1063 rows (null datetime or Faulttype)
+2026-06-14 14:02:11 | WARNING  | locointel.etl.cleaning |   Removing 4995 duplicate fault rows
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning | Fault cleaning done | shape: (452, 12)
+2026-06-14 14:02:11 | INFO     | locointel.etl.cleaning |   Category distribution:
 fault_category
 other              240
 power_fault        183
 emergency_brake     23
 traction_fault       6
-2026-06-10 18:16:42 | INFO     | pipeline |   Saved: output/clean_signals.parquet
-2026-06-10 18:16:42 | INFO     | pipeline |   Saved: output/clean_faults.parquet
-2026-06-10 18:16:42 | INFO     | etl.fault_labeling |   Valid faults for matching: 452/452
-2026-06-10 18:16:42 | INFO     | etl.fault_labeling |   Matched: 218 | Unmatched: 234 | Rate: 48.2%
-2026-06-10 18:16:42 | INFO     | pipeline | 
+2026-06-14 14:02:11 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_signals.parquet
+2026-06-14 14:02:11 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_faults.parquet
+2026-06-14 14:02:11 | INFO     | locointel.etl.fault_labeling |   Valid faults for matching: 452/452
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   Matched: 229 | Unmatched: 223 | Rate: 50.7%
+2026-06-14 14:02:12 | INFO     | pipeline | 
 [STEP 4] Fault Window Labeling
-2026-06-10 18:16:42 | INFO     | etl.fault_labeling | Labeling windows | pre=60min | post=5min
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   Label distribution:
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     emergency_brake          : 879
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     normal                   : 11,883
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     other                    : 7,781
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |     power_fault              : 4,199
-2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/merged_labeled.parquet
-2026-06-10 18:16:43 | INFO     | pipeline | 
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling | Labeling windows | pre=60min | post=5min
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   Label distribution:
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |     emergency_brake          : 879
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |     normal                   : 11,883
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |     other                    : 7,781
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |     power_fault              : 4,199
+2026-06-14 14:02:12 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/merged_labeled.parquet
+2026-06-14 14:02:12 | INFO     | pipeline | 
 [STEP 5] Quality Report
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   total_signal_rows: 15567
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   total_fault_records: 452
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   matched_faults: 193
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   unmatched_faults: 259
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   match_rate_pct: 42.7
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   avg_match_delta_sec: 0.0
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   label_distribution: {'normal': 11883, 'other': 2779, 'power_fault': 730, 'emergency_brake': 175}
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   locos_with_data: ['31604']
-2026-06-10 18:16:43 | INFO     | etl.fault_labeling |   date_range: {'start': '2025-06-02 05:02:00', 'end': '2025-07-30 11:49:00'}
-2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/quality_report.json
-2026-06-10 18:16:43 | INFO     | pipeline | 
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   total_signal_rows: 15567
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   total_fault_records: 452
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   matched_faults: 196
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   unmatched_faults: 256
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   match_rate_pct: 43.36
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   avg_match_delta_sec: 5.51
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   label_distribution: {'normal': 11883, 'other': 2779, 'power_fault': 730, 'emergency_brake': 175}
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   locos_with_data: ['31604']
+2026-06-14 14:02:12 | INFO     | locointel.etl.fault_labeling |   date_range: {'start': '2025-06-02 05:02:00', 'end': '2025-07-30 11:49:00'}
+2026-06-14 14:02:12 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/quality_report.json
+2026-06-14 14:02:12 | INFO     | pipeline | 
 [STEP 6] Feature Engineering
-2026-06-10 18:16:43 | INFO     | etl.feature_engineering | Feature engineering start | shape: (15567, 179)
-2026-06-10 18:16:43 | INFO     | etl.feature_engineering | Feature engineering done | 170 new features | shape: (15567, 351)
-2026-06-10 18:16:43 | INFO     | pipeline |   Saved: output/features.parquet
-2026-06-10 18:16:43 | INFO     | pipeline | 
+2026-06-14 14:02:12 | INFO     | locointel.etl.feature_engineering | Feature engineering start | shape: (15567, 179)
+2026-06-14 14:02:12 | INFO     | locointel.etl.feature_engineering | Feature engineering done | 170 new features | shape: (15567, 351)
+2026-06-14 14:02:13 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/features.parquet
+2026-06-14 14:02:13 | INFO     | pipeline | 
 ============================================================
-2026-06-10 18:16:43 | INFO     | pipeline |   Pipeline Complete in 43.2s
-2026-06-10 18:16:43 | INFO     | pipeline | ============================================================
+2026-06-14 14:02:13 | INFO     | pipeline |   Pipeline Complete in 24.7s
+2026-06-14 14:02:13 | INFO     | pipeline | ============================================================
+2026-06-14 15:10:09 | INFO     | pipeline | ============================================================
+2026-06-14 15:10:09 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:10:09 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:10:09 | INFO     | pipeline | ============================================================
+2026-06-14 15:10:09 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:10:09 | INFO     | locointel.etl.ingestion | Loading signal CSV : tests\31604_signal.csv
+2026-06-14 15:10:44 | INFO     | pipeline | ============================================================
+2026-06-14 15:10:44 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:10:44 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:10:44 | INFO     | pipeline | ============================================================
+2026-06-14 15:10:44 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:10:44 | INFO     | locointel.etl.ingestion | Loading signal CSV : locountel\tests\31604_signal.csv
+2026-06-14 15:11:01 | INFO     | pipeline | ============================================================
+2026-06-14 15:11:01 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:11:01 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:11:01 | INFO     | pipeline | ============================================================
+2026-06-14 15:11:01 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:11:01 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 15:11:41 | INFO     | locointel.etl.ingestion | Loading fault CSV  : lcointel\tests\31604_fault.csv
+2026-06-14 15:12:56 | INFO     | pipeline | ============================================================
+2026-06-14 15:12:56 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:12:56 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:12:56 | INFO     | pipeline | ============================================================
+2026-06-14 15:12:56 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:12:56 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 15:13:29 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 15:13:29 | INFO     | locointel.etl.ingestion | Signal: 2,085,375 rows × 172 cols
+2026-06-14 15:13:29 | INFO     | locointel.etl.ingestion | Fault : 7,390 rows × 10 cols
+2026-06-14 15:13:29 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 15:13:29 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'FaultText', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 15:13:29 | INFO     | pipeline |   Raw signal: 2,085,375 rows | Raw fault: 7,390 rows
+2026-06-14 15:13:29 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 15:13:29 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (2085375, 172)
+2026-06-14 15:13:41 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 15:13:41 | WARNING  | locointel.etl.cleaning |   Removing 1909766 duplicate (locoid, devicetime) rows
+2026-06-14 15:13:41 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (175609, 172) | remaining nulls: 747,908
+2026-06-14 15:13:41 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (7390, 10)
+2026-06-14 15:13:41 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 00:28:00', '2025-06-01 01:01:00', '2025-06-01 01:23:00', '2025-06-01 02:03:00', '2025-06-01 05:27:00']
+2026-06-14 15:13:41 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 15:18:09 | INFO     | pipeline | ============================================================
+2026-06-14 15:18:09 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:18:09 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:18:09 | INFO     | pipeline | ============================================================
+2026-06-14 15:18:09 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:18:09 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 15:18:46 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 15:18:46 | INFO     | locointel.etl.ingestion | Signal: 2,085,375 rows × 172 cols
+2026-06-14 15:18:46 | INFO     | locointel.etl.ingestion | Fault : 7,390 rows × 10 cols
+2026-06-14 15:18:46 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 15:18:46 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'Faulttext', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 15:18:46 | INFO     | pipeline |   Raw signal: 2,085,375 rows | Raw fault: 7,390 rows
+2026-06-14 15:18:46 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 15:18:46 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (2085375, 172)
+2026-06-14 15:18:59 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 15:18:59 | WARNING  | locointel.etl.cleaning |   Removing 1909766 duplicate (locoid, devicetime) rows
+2026-06-14 15:18:59 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (175609, 172) | remaining nulls: 747,908
+2026-06-14 15:18:59 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (7390, 10)
+2026-06-14 15:18:59 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 00:28:00', '2025-06-01 01:01:00', '2025-06-01 01:23:00', '2025-06-01 02:03:00', '2025-06-01 05:27:00']
+2026-06-14 15:18:59 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 15:31:50 | INFO     | pipeline | ============================================================
+2026-06-14 15:31:50 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:31:50 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:31:50 | INFO     | pipeline | ============================================================
+2026-06-14 15:31:50 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:31:50 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 15:32:28 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 15:32:28 | INFO     | locointel.etl.ingestion | Signal: 2,085,375 rows × 172 cols
+2026-06-14 15:32:28 | INFO     | locointel.etl.ingestion | Fault : 7,390 rows × 10 cols
+2026-06-14 15:32:28 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 15:32:28 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'Faulttext', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 15:32:28 | INFO     | pipeline |   Raw signal: 2,085,375 rows | Raw fault: 7,390 rows
+2026-06-14 15:32:28 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 15:32:28 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (2085375, 172)
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 15:32:42 | WARNING  | locointel.etl.cleaning |   Removing 1909766 duplicate (locoid, devicetime) rows
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (175609, 172) | remaining nulls: 747,908
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (7390, 10)
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 00:28:00', '2025-06-01 01:01:00', '2025-06-01 01:23:00', '2025-06-01 02:03:00', '2025-06-01 05:27:00']
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 15:32:42 | WARNING  | locointel.etl.cleaning |   Removing 6052 duplicate fault rows
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning | Fault cleaning done | shape: (1338, 12)
+2026-06-14 15:32:42 | INFO     | locointel.etl.cleaning |   Category distribution:
+fault_category
+other                  804
+power_fault            300
+traction_fault         195
+communication_fault     39
+2026-06-14 15:32:43 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_signals.parquet
+2026-06-14 15:32:43 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_faults.parquet
+2026-06-14 15:32:43 | INFO     | locointel.etl.fault_labeling |   Valid faults for matching: 1,338/1,338
+2026-06-14 15:35:51 | INFO     | pipeline | ============================================================
+2026-06-14 15:35:51 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 15:35:51 | INFO     | pipeline |   Mode: CSV
+2026-06-14 15:35:51 | INFO     | pipeline | ============================================================
+2026-06-14 15:35:51 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 15:35:51 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 15:36:31 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 15:36:31 | INFO     | locointel.etl.ingestion | Signal: 2,085,375 rows × 172 cols
+2026-06-14 15:36:31 | INFO     | locointel.etl.ingestion | Fault : 7,390 rows × 10 cols
+2026-06-14 15:36:31 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 15:36:31 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'Faulttext', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 15:36:31 | INFO     | pipeline |   Raw signal: 2,085,375 rows | Raw fault: 7,390 rows
+2026-06-14 15:36:31 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 15:36:31 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (2085375, 172)
+2026-06-14 15:36:45 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 15:36:45 | WARNING  | locointel.etl.cleaning |   Removing 1909766 duplicate (locoid, devicetime) rows
+2026-06-14 15:36:45 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (175609, 172) | remaining nulls: 747,908
+2026-06-14 15:36:45 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (7390, 10)
+2026-06-14 15:36:45 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 00:28:00', '2025-06-01 01:01:00', '2025-06-01 01:23:00', '2025-06-01 02:03:00', '2025-06-01 05:27:00']
+2026-06-14 15:36:45 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 15:36:46 | WARNING  | locointel.etl.cleaning |   Removing 6052 duplicate fault rows
+2026-06-14 15:36:46 | INFO     | locointel.etl.cleaning | Fault cleaning done | shape: (1338, 12)
+2026-06-14 15:36:46 | INFO     | locointel.etl.cleaning |   Category distribution:
+fault_category
+other                  804
+power_fault            300
+traction_fault         195
+communication_fault     39
+2026-06-14 15:36:46 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_signals.parquet
+2026-06-14 15:36:46 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_faults.parquet
+2026-06-14 15:36:46 | INFO     | locointel.etl.fault_labeling |   Valid faults for matching: 1,338/1,338
+2026-06-14 15:36:47 | INFO     | locointel.etl.fault_labeling |   Matched: 1,274 | Unmatched: 64 | Rate: 95.2%
+2026-06-14 15:36:47 | INFO     | pipeline | 
+[STEP 4] Fault Window Labeling
+2026-06-14 15:36:47 | INFO     | locointel.etl.fault_labeling | Labeling windows | pre=60min | post=5min
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   Label distribution:
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |     communication_fault      : 2,574
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |     normal                   : 121,006
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |     other                    : 48,046
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |     power_fault              : 19,768
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |     traction_fault           : 12,870
+2026-06-14 15:36:56 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/merged_labeled.parquet
+2026-06-14 15:36:56 | INFO     | pipeline | 
+[STEP 5] Quality Report
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   total_signal_rows: 175609
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   total_fault_records: 1338
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   matched_faults: 1210
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   unmatched_faults: 128
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   match_rate_pct: 90.43
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   avg_match_delta_sec: 0.0
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   label_distribution: {'normal': 121006, 'other': 25574, 'power_fault': 16633, 'traction_fault': 10270, 'communication_fault': 2126}
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   locos_with_data: ['31604', '99001', '99002', '99003']
+2026-06-14 15:36:56 | INFO     | locointel.etl.fault_labeling |   date_range: {'start': '2025-06-01 00:00:00', 'end': '2025-07-30 11:49:00'}
+2026-06-14 15:36:56 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/quality_report.json
+2026-06-14 15:36:56 | INFO     | pipeline | 
+[STEP 6] Feature Engineering
+2026-06-14 15:36:56 | INFO     | locointel.etl.feature_engineering | Feature engineering start | shape: (175609, 179)
+2026-06-14 15:36:59 | INFO     | locointel.etl.feature_engineering | Feature engineering done | 170 new features | shape: (305209, 351)
+2026-06-14 15:37:00 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/features.parquet
+2026-06-14 15:37:00 | INFO     | pipeline | 
+============================================================
+2026-06-14 15:37:00 | INFO     | pipeline |   Pipeline Complete in 69.2s
+2026-06-14 15:37:00 | INFO     | pipeline | ============================================================
+2026-06-14 18:35:00 | INFO     | pipeline | ============================================================
+2026-06-14 18:35:00 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 18:35:00 | INFO     | pipeline |   Mode: CSV
+2026-06-14 18:35:00 | INFO     | pipeline | ============================================================
+2026-06-14 18:35:00 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 18:35:00 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 18:35:39 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 18:35:40 | INFO     | locointel.etl.ingestion | Signal: 1,414,667 rows × 172 cols
+2026-06-14 18:35:40 | INFO     | locointel.etl.ingestion | Fault : 492,325 rows × 10 cols
+2026-06-14 18:35:40 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 18:35:40 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'FaultText', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 18:35:40 | INFO     | pipeline |   Raw signal: 1,414,667 rows | Raw fault: 492,325 rows
+2026-06-14 18:35:40 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 18:35:40 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (1414667, 172)
+2026-06-14 18:35:50 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 18:35:50 | WARNING  | locointel.etl.cleaning |   Removing 1392811 duplicate (locoid, devicetime) rows
+2026-06-14 18:35:50 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (21856, 172) | remaining nulls: 107,597
+2026-06-14 18:35:50 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (492325, 10)
+2026-06-14 18:35:50 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 23:31:00', '2025-06-01 23:31:00', '2025-06-01 23:31:00', '2025-06-01 23:34:00', '2025-06-01 23:31:00']
+2026-06-14 18:35:50 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 18:39:02 | INFO     | pipeline | ============================================================
+2026-06-14 18:39:02 | INFO     | pipeline |   LocoIntel Phase 1 Pipeline Starting
+2026-06-14 18:39:02 | INFO     | pipeline |   Mode: CSV
+2026-06-14 18:39:02 | INFO     | pipeline | ============================================================
+2026-06-14 18:39:02 | INFO     | pipeline | 
+[STEP 1] Data Ingestion
+2026-06-14 18:39:02 | INFO     | locointel.etl.ingestion | Loading signal CSV : locointel\tests\31604_signal.csv
+2026-06-14 18:39:41 | INFO     | locointel.etl.ingestion | Loading fault CSV  : locointel\tests\31604_fault.csv
+2026-06-14 18:39:42 | INFO     | locointel.etl.ingestion | Signal: 1,414,667 rows × 172 cols
+2026-06-14 18:39:42 | INFO     | locointel.etl.ingestion | Fault : 492,325 rows × 10 cols
+2026-06-14 18:39:42 | INFO     | locointel.etl.ingestion | Signal columns (last 5): ['bur_3_xufwr', 'LPSSlamRecordDate', 'Vendor', 'locoid', 'LPSDId']
+2026-06-14 18:39:42 | INFO     | locointel.etl.ingestion | Fault  columns         : ['LFDId', 'locoid', 'latitude', 'longitude', 'errorinfo2', 'processorid', 'faulttime', 'FaultText', 'LFDSlamRecordDate', 'Vendor']
+2026-06-14 18:39:42 | INFO     | pipeline |   Raw signal: 1,414,667 rows | Raw fault: 492,325 rows
+2026-06-14 18:39:42 | INFO     | pipeline | 
+[STEP 2] Data Cleaning
+2026-06-14 18:39:42 | INFO     | locointel.etl.cleaning | Signal cleaning start | shape: (1414667, 172)
+2026-06-14 18:39:50 | INFO     | locointel.etl.cleaning |   Imputation done | binary fills: 0
+2026-06-14 18:39:50 | WARNING  | locointel.etl.cleaning |   Removing 1392811 duplicate (locoid, devicetime) rows
+2026-06-14 18:39:50 | INFO     | locointel.etl.cleaning | Signal cleaning done | shape: (21856, 172) | remaining nulls: 107,597
+2026-06-14 18:39:50 | INFO     | locointel.etl.cleaning | Fault cleaning start | shape: (492325, 10)
+2026-06-14 18:39:50 | INFO     | locointel.etl.cleaning |   LFDSlamRecordDate sample: ['2025-06-01 23:31:00', '2025-06-01 23:31:00', '2025-06-01 23:31:00', '2025-06-01 23:34:00', '2025-06-01 23:31:00']
+2026-06-14 18:39:50 | INFO     | locointel.etl.cleaning |   Format detected: full datetime (RMS)
+2026-06-14 18:39:51 | WARNING  | locointel.etl.cleaning |   Removing 487178 duplicate fault rows
+2026-06-14 18:39:51 | INFO     | locointel.etl.cleaning | Fault cleaning done | shape: (5147, 12)
+2026-06-14 18:39:51 | INFO     | locointel.etl.cleaning |   Category distribution:
+fault_category
+other    5147
+2026-06-14 18:39:52 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_signals.parquet
+2026-06-14 18:39:52 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/clean_faults.parquet
+2026-06-14 18:39:52 | INFO     | locointel.etl.fault_labeling |   Valid faults for matching: 5,147/5,147
+2026-06-14 18:39:52 | INFO     | locointel.etl.fault_labeling |   Matched: 413 | Unmatched: 4,734 | Rate: 8.0%
+2026-06-14 18:39:52 | INFO     | pipeline | 
+[STEP 4] Fault Window Labeling
+2026-06-14 18:39:52 | INFO     | locointel.etl.fault_labeling | Labeling windows | pre=60min | post=5min
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   Label distribution:
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |     normal                   : 15,020
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |     other                    : 24,101
+2026-06-14 18:39:55 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/merged_labeled.parquet
+2026-06-14 18:39:55 | INFO     | pipeline | 
+[STEP 5] Quality Report
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   total_signal_rows: 21856
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   total_fault_records: 5147
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   matched_faults: 349
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   unmatched_faults: 4798
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   match_rate_pct: 6.78
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   avg_match_delta_sec: 5.16
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   label_distribution: {'normal': 15020, 'other': 6836}
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   locos_with_data: ['31604', '44049']
+2026-06-14 18:39:55 | INFO     | locointel.etl.fault_labeling |   date_range: {'start': '2025-06-02 05:02:00', 'end': '2025-09-11 00:13:00'}
+2026-06-14 18:39:55 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/quality_report.json
+2026-06-14 18:39:55 | INFO     | pipeline | 
+[STEP 6] Feature Engineering
+2026-06-14 18:39:55 | INFO     | locointel.etl.feature_engineering | Feature engineering start | shape: (21856, 179)
+2026-06-14 18:39:55 | INFO     | locointel.etl.feature_engineering | Feature engineering done | 170 new features | shape: (23787, 351)
+2026-06-14 18:39:56 | INFO     | pipeline |   Saved: D:/COding/Slam/SLAM PROJECT/locointel/output/features.parquet
+2026-06-14 18:39:56 | INFO     | pipeline | 
+============================================================
+2026-06-14 18:39:56 | INFO     | pipeline |   Pipeline Complete in 54.0s
+2026-06-14 18:39:56 | INFO     | pipeline | ============================================================

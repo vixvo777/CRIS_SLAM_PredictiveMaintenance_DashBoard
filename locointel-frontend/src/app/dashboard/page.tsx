@@ -2,26 +2,27 @@
 // ============================================================
 //  LocoIntel — Dashboard Page
 //  Layout: Sidebar | Map | Detail Panel
-//  Tabs:   Fleet Map | Anomaly Feed
+//  Tabs:   Fleet Map | Anomalies | Predictions
 // ============================================================
 
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { LocoOverview, FleetSummary } from "@/types";
 import { getFleet, getFleetSummary } from "@/lib/api";
-import FleetSidebar    from "@/components/map/FleetSidebar";
-import LocoDetailPanel from "@/components/health/LocoDetailPanel";
-import AnomalyAlertFeed from "@/components/anomaly/AnomalyAlertFeed";
-import StatCard         from "@/components/shared/StatCard";
-import LoadingSpinner   from "@/components/shared/LoadingSpinner";
-import { STATUS_COLORS } from "@/lib/health";
+import FleetSidebar         from "@/components/map/FleetSidebar";
+import LocoDetailPanel      from "@/components/health/LocoDetailPanel";
+import AnomalyAlertFeed     from "@/components/anomaly/AnomalyAlertFeed";
+import FaultPredictionFeed  from "@/components/predictions/FaultPredictionFeed";
+import StatCard             from "@/components/shared/StatCard";
+import LoadingSpinner       from "@/components/shared/LoadingSpinner";
+import { STATUS_COLORS }    from "@/lib/health";
 
 // Leaflet must be loaded client-side only
 const FleetMap = dynamic(() => import("@/components/map/FleetMap"), { ssr: false });
 
-type Tab = "map" | "anomalies";
+type Tab = "map" | "anomalies" | "predictions";
 
-const REFRESH_MS = 30_000;   // refresh fleet data every 30s
+const REFRESH_MS = 30_000;
 
 export default function Dashboard() {
   const [locos,          setLocos]          = useState<LocoOverview[]>([]);
@@ -61,7 +62,7 @@ export default function Dashboard() {
   return (
     <div className="h-screen flex flex-col bg-[#020817] overflow-hidden">
 
-      {/* ── Top Navbar ───────────────────────────────────────── */}
+      {/* ── Top Navbar ──────────────────────────────────────────── */}
       <header className="flex items-center justify-between px-4 py-2 bg-slate-950 border-b border-slate-800 z-50 flex-shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-xl">🚂</span>
@@ -72,8 +73,9 @@ export default function Dashboard() {
         {/* Tabs */}
         <div className="flex gap-1 bg-slate-900 rounded-lg p-1">
           {([
-            { id: "map",       label: "🗺 Fleet Map"     },
-            { id: "anomalies", label: "⚡ Anomalies"     },
+            { id: "map",         label: "🗺 Fleet Map"      },
+            { id: "anomalies",   label: "⚡ Anomalies"      },
+            { id: "predictions", label: "🔮 Predictions"    },
           ] as { id: Tab; label: string }[]).map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all
@@ -99,7 +101,6 @@ export default function Dashboard() {
           <div className="text-xs text-slate-600 pl-2 border-l border-slate-800">
             {summary.total_locos} locos
           </div>
-          {/* Live indicator */}
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
             LIVE
@@ -107,18 +108,20 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* ── Main Content ─────────────────────────────────────── */}
+      {/* ── Main Content ─────────────────────────────────────────── */}
       <div className="flex flex-1 overflow-hidden">
 
-        {/* Left Sidebar */}
-        <FleetSidebar
-          locos={locos}
-          selectedLocoid={selectedLocoid}
-          onSelectLoco={setSelectedLocoid}
-          summary={summary}
-        />
+        {/* Left Sidebar — hidden on predictions tab to give more space */}
+        {tab !== "predictions" && (
+          <FleetSidebar
+            locos={locos}
+            selectedLocoid={selectedLocoid}
+            onSelectLoco={setSelectedLocoid}
+            summary={summary}
+          />
+        )}
 
-        {/* Center: Map or Anomalies */}
+        {/* Center panel */}
         <div className="flex-1 relative overflow-hidden">
           {tab === "map" && (
             <FleetMap
@@ -132,10 +135,13 @@ export default function Dashboard() {
               <AnomalyAlertFeed />
             </div>
           )}
+          {tab === "predictions" && (
+            <FaultPredictionFeed />
+          )}
         </div>
 
-        {/* Right: Loco Detail Panel (when a loco is selected) */}
-        {selectedLocoid && (
+        {/* Right: Loco Detail Panel (map/anomaly tabs only) */}
+        {selectedLocoid && tab !== "predictions" && (
           <LocoDetailPanel
             locoid={selectedLocoid}
             onClose={() => setSelectedLocoid(null)}

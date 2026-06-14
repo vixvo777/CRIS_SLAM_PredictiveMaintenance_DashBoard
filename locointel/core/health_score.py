@@ -16,6 +16,11 @@
 #    - Status label: GOOD / WARNING / CRITICAL
 # ============================================================
 
+import sys as _sys, os as _os
+_PROJECT_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _PROJECT_ROOT not in _sys.path:
+    _sys.path.insert(0, _PROJECT_ROOT)
+
 import pandas as pd
 import numpy as np
 import logging
@@ -396,7 +401,10 @@ def compute_health_timeseries(df: pd.DataFrame) -> pd.DataFrame:
         group["health_degrading"] = (group["health_smooth"] - score_1hr_ago) < -10
         return group
 
-    df = df.groupby("locoid", group_keys=False).apply(flag_degrading)
+    locoid_backup = df["locoid"].copy()
+    df = df.groupby("locoid", group_keys=False).apply(flag_degrading).reset_index(drop=True)
+    if "locoid" not in df.columns or df["locoid"].dtype.kind not in ("O", "U"):
+        df["locoid"] = locoid_backup.values
 
     logger.info("Health timeseries done.")
     return df
@@ -421,10 +429,12 @@ def get_fleet_health(df: pd.DataFrame) -> list[dict]:
 
     latest = (
         df.sort_values("devicetime")
-        .groupby("locoid")
+        .groupby("locoid", as_index=False)
         .last()
-        .reset_index()
     )
+    # Ensure locoid is always present as a column
+    if "locoid" not in latest.columns:
+        latest = latest.reset_index()
 
     results = []
     for _, row in latest.iterrows():

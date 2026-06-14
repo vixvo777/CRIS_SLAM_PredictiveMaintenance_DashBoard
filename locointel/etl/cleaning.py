@@ -15,7 +15,7 @@ import pandas as pd
 import numpy as np
 import logging
 
-from config.settings import (
+from locointel.config.settings import (
     SENSOR_VALID_RANGES,
     BINARY_SIGNAL_COLS,
     MAX_FFILL_SECONDS,
@@ -143,7 +143,7 @@ def clean_signal_data(df: pd.DataFrame) -> pd.DataFrame:
 
     # ── 4. Drop blackout rows ─────────────────────────────────
     meta        = {SIGNAL_TIME_COL, SIGNAL_DATE_COL, "devicetime",
-                   "locoid", "LPSDId", "Vendor"}
+                   "locoid", "LFDId", "Vendor"}
     sensor_cols = [c for c in df.columns if c not in meta]
 
     null_pct = df[sensor_cols].isnull().mean(axis=1)
@@ -282,7 +282,7 @@ def clean_fault_data(
       B) Old Lotus CSV : LFDSlamRecordDate = "18:46.6" (time-only)
 
     For case B, we infer the date from the signal data date range and
-    the relative ordering of LPSDid values.
+    the relative ordering of LFDId values.
 
     Args:
         df:        Raw fault DataFrame
@@ -310,19 +310,19 @@ def clean_fault_data(
 
     # ── Drop unparseable ──────────────────────────────────────
     before = len(df)
-    df     = df.dropna(subset=["fault_datetime", "Faulttype"])
+    df     = df.dropna(subset=["fault_datetime", "errorinfo2"])
     if len(df) < before:
-        logger.warning(f"  Dropped {before - len(df)} rows (null datetime or Faulttype)")
+        logger.warning(f"  Dropped {before - len(df)} rows (null datetime or errorinfo2)")
 
     # ── Normalise ─────────────────────────────────────────────
     df["locoid"]   = df["locoid"].astype(str).str.strip()
-    df["Faulttype"] = df["Faulttype"].str.strip()
+    df["errorinfo2"] = df["errorinfo2"].astype(str).str.strip()
 
     # ── Categorise ────────────────────────────────────────────
-    df["fault_category"] = df["Faulttype"].apply(_categorise_fault)
+    df["fault_category"] = df["errorinfo2"].apply(_categorise_fault)
 
     # ── Dedup ─────────────────────────────────────────────────
-    dupes = df.duplicated(subset=["locoid", "fault_datetime", "Faulttype"])
+    dupes = df.duplicated(subset=["locoid", "fault_datetime", "errorinfo2"])
     if dupes.sum():
         logger.warning(f"  Removing {dupes.sum()} duplicate fault rows")
         df = df[~dupes]
@@ -343,7 +343,7 @@ def _infer_fault_dates_from_signal(
     For old Lotus CSV where LFDSlamRecordDate is time-only ("18:46.6"),
     infer the full date using:
       1. Signal data date range (provides the calendar window)
-      2. LPSDid ordering (sequential IDs = chronological order)
+      2. LFDId ordering (sequential IDs = chronological order)
       3. faulttime column (HH:MM.S format = time of day)
 
     Strategy:
@@ -351,7 +351,7 @@ def _infer_fault_dates_from_signal(
       - Start from the signal start date
       - Walk forward: if parsed time < previous time → next day
     """
-    logger.info("  Inferring fault dates from signal date range + LPSDid ordering...")
+    logger.info("  Inferring fault dates from signal date range + LFDId ordering...")
 
     # Get signal date range
     if signal_df is not None and SIGNAL_TIME_COL in signal_df.columns:
@@ -366,8 +366,8 @@ def _infer_fault_dates_from_signal(
 
     logger.info(f"  Signal date window: {date_start} → {date_end}")
 
-    # Sort by LPSDid (chronological order)
-    df = fault_df.sort_values("LPSDid").reset_index(drop=True)
+    # Sort by LFDId (chronological order)
+    df = fault_df.sort_values("LFDId").reset_index(drop=True)
 
     def parse_time_str(t_str: str):
         """Parse "18:22.0" or "18:46.6" → (hour, minute, second)"""

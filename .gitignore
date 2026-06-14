@@ -1,12 +1,33 @@
-# Ignore all CSV files
-*.csv
-
-# Ignore all Excel files
-*.xlsx
-
-# Optional: Ignore temporary Excel files
-~$*.xlsx
-*.zip
-
-__pycache__/
+# Environment
 .venv/
+.env
+.env.local
+
+# Node
+node_modules/
+.next/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test stuff
+conftest.py
+**/New folder/
+
+# Models
+*.pt
+*.pkl
+
+# Generated output
+output/
+locointel/output/
+
+# Logs
+*.log
+
+# Data files
+*.parquet
+*.csv
+*.xlsx
+*.zip
