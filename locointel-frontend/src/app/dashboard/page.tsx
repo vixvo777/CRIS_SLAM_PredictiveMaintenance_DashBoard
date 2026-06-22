@@ -51,36 +51,36 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, [loadFleetData]);
 
-  if (loading) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-[#020817]">
+if (loading) {
+  return (
+    <div className="h-screen flex items-center justify-center bg-white">
         <LoadingSpinner text="Loading fleet data..." />
       </div>
     );
   }
 
-  return (
-    <div className="h-screen flex flex-col bg-[#020817] overflow-hidden">
+return (
+  <div className="h-screen flex flex-col bg-white overflow-hidden">
 
       {/* ── Top Navbar ──────────────────────────────────────────── */}
-      <header className="flex items-center justify-between px-4 py-2 bg-slate-950 border-b border-slate-800 z-50 flex-shrink-0">
+      <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200 z-50 flex-shrink-0">
         <div className="flex items-center gap-3">
-          <span className="text-xl">🚂</span>
-          <span className="text-white font-bold text-base tracking-tight">LocoIntel</span>
+          <span className="text-xl"></span>
+          <span className="text-black font-bold text-base tracking-tight">LocoIntel</span>
           <span className="text-slate-600 text-xs hidden sm:block">Railway Fleet Intelligence</span>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-slate-900 rounded-lg p-1">
+        <div className="flex gap-1 bg-gray rounded-lg p-1">
           {([
-            { id: "map",         label: "🗺 Fleet Map"      },
-            { id: "anomalies",   label: "⚡ Anomalies"      },
-            { id: "predictions", label: "🔮 Predictions"    },
+            { id: "map",         label: "Fleet Map"      },
+            { id: "anomalies",   label: "Anomalies"      },
+            { id: "predictions", label: "Predictions"    },
           ] as { id: Tab; label: string }[]).map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all
                 ${tab === t.id
-                  ? "bg-sky-500/20 text-sky-400 shadow"
+                  ? "bg-sky-500/10 text-sky-400 shadow"
                   : "text-slate-500 hover:text-slate-300"
                 }`}>
               {t.label}

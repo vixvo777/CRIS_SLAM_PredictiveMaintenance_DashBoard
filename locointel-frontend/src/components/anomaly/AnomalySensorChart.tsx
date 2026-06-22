@@ -100,12 +100,12 @@ export default function AnomalySensorChart({ locoid, sensor }: Props) {
 
           {/* Reconstructed (expected) value */}
           <Line type="monotone" dataKey="reconstructed" name="Expected"
-            stroke="#7dd3fc" strokeWidth={1.5} dot={false}
+            stroke="#1cabfe" strokeWidth={1.5} dot={false}
             strokeDasharray="4 3" connectNulls />
 
           {/* Actual sensor value */}
           <Line type="monotone" dataKey="actual" name="Actual"
-            stroke="#f1f5f9" strokeWidth={2} dot={(props: any) => {
+            stroke="#0c0c0c" strokeWidth={2} dot={(props: any) => {
               if (!props.payload?.is_anomaly) return <g key={props.key} />;
               return <circle key={props.key} cx={props.cx} cy={props.cy} r={3}
                 fill="#ef4444" stroke="#ef4444" strokeWidth={1} />;

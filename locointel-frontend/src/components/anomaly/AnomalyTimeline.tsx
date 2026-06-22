@@ -13,10 +13,10 @@ import { getLocoAnomalyTimeline } from "@/lib/api";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 
 const SUBSYSTEM_COLORS = {
-  thermal:    "#fb923c",
-  electrical: "#facc15",
-  braking:    "#c084fc",
-  traction:   "#34d399",
+  thermal:    "#fc7e18",
+  electrical: "#fdcb05",
+  braking:    "#922bfa",
+  traction:   "#11da90",
 };
 
 interface Props { locoid: string; hours?: number }

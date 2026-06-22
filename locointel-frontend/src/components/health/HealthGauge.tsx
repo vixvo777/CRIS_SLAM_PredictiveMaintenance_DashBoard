@@ -54,7 +54,7 @@ export default function HealthGauge({
         {/* Background track */}
         <path
           d={`M ${tx1} ${ty1} A ${r} ${r} 0 1 1 ${tx2} ${ty2}`}
-          fill="none" stroke="#1e293b" strokeWidth="10" strokeLinecap="round"
+          fill="white" stroke="#1e293b" strokeWidth="10" strokeLinecap="round"
         />
 
         {/* Score arc */}

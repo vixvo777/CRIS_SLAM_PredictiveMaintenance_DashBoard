@@ -319,7 +319,11 @@ def clean_fault_data(
     df["errorinfo2"] = df["errorinfo2"].astype(str).str.strip()
 
     # ── Categorise ────────────────────────────────────────────
-    df["fault_category"] = df["errorinfo2"].apply(_categorise_fault)
+    from locointel.models.fault_categories import categorise_fault as _new_categorise_fault
+    df["fault_category"] = df.apply(
+    lambda r: _new_categorise_fault(errorinfo2=r.get("errorinfo2"), fault_text=r.get("FaultText")),
+    axis=1
+)
 
     # ── Dedup ─────────────────────────────────────────────────
     dupes = df.duplicated(subset=["locoid", "fault_datetime", "errorinfo2"])
@@ -423,14 +427,3 @@ def _infer_fault_dates_from_signal(
     logger.info(f"  Date inference: {parsed_ok:,}/{len(df):,} faults got full datetime")
     return df
 
-
-def _categorise_fault(text: str) -> str:
-    if not isinstance(text, str):
-        return "other"
-    tl = text.lower()
-    for cat, keywords in FAULT_CATEGORIES.items():
-        if cat == "other":
-            continue
-        if any(kw in tl for kw in keywords):
-            return cat
-    return "other"

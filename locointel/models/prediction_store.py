@@ -20,6 +20,10 @@ import pandas as pd
 import numpy as np
 
 from models.fault_predictor import FaultPredictor, _risk_level
+from models.operational_config import (
+    STATIONARY_KMH, SUPPRESSED_SENSORS, STATIONARY_SUPPRESSED,
+    SUSTAINED_BURST_ROWS, add_operational_context,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +40,19 @@ def _shap_narrative(fault_category: str, top_features: list[dict]) -> str:
     secondary = top_features[1]["sensor"].replace("_", " ") if len(top_features) > 1 else ""
     templates = {
         "emergency_brake":     f"{primary} anomaly with {secondary} contributing to emergency brake risk.",
+        "pantograph_fault":    f"Pantograph pressure anomaly via {primary}; {secondary} shows correlated shift.",
+        "vcb_fault":           f"VCB trip risk driven by {primary}; {secondary} confirms pattern.",
         "traction_fault":      f"Traction irregularity via {primary}; {secondary} shows correlated shift.",
         "power_fault":         f"Power deviation in {primary} combined with {secondary} signals fault risk.",
         "communication_fault": f"Comm degradation via {primary}; {secondary} confirms pattern.",
+        "braking_fault":       f"Braking system anomaly in {primary}; {secondary} shows correlated drop.",
+        "cooling_fault":       f"Cooling/thermal deviation in {primary}; {secondary} rising together.",
+        "auxiliary_fault":     f"Auxiliary system fault risk via {primary}; {secondary} contributing.",
+        "speed_sensor_fault":  f"Speed sensor anomaly in {primary}; {secondary} shows inconsistency.",
+        "earth_fault":         f"Earth fault risk detected via {primary}; {secondary} confirms.",
+        "compressor_fault":    f"Compressor anomaly in {primary}; {secondary} shows pressure drop.",
+        "battery_fault":       f"Battery voltage deviation in {primary}; {secondary} contributing.",
+        "fire_alarm":          f"Thermal runaway risk in {primary}; {secondary} shows rapid rise.",
         "other":               f"Multi-sensor anomaly: {primary} and {secondary} indicate unclassified risk.",
     }
     return templates.get(fault_category, f"Fault risk driven by {primary} and {secondary}.")
@@ -99,7 +113,16 @@ class PredictionStore:
 
         for locoid, grp in df.groupby(loco_col):
             try:
-                scored = self._predictor.predict_batch(grp)
+                # Add operational context — filter out stationary/recovery rows
+                grp_ctx = add_operational_context(grp)
+                # Only score rows where loco is moving and not in post-halt recovery
+                op_grp = grp_ctx[
+                    grp_ctx["_moving"] & ~grp_ctx["_suppress_all"]
+                ]
+                if op_grp.empty:
+                    logger.info("Loco %s: all rows stationary/recovery — skipping scoring.", locoid)
+                    continue
+                scored = self._predictor.predict_batch(op_grp)
                 scored["_locoid"] = str(locoid)
                 frames.append(scored)
             except Exception as exc:

@@ -67,6 +67,22 @@ SENSOR_LABELS = {
     "mtrcctract2":    "Motor Contactor 2",
 }
 
+# ── Subsystem → fault category mapping (for anomaly store) ────
+SUBSYSTEM_TO_FAULT = {
+    "thermal":    "cooling_fault",
+    "electrical": "power_fault",
+    "braking":    "braking_fault",
+    "traction":   "traction_fault",
+}
+
+# ── Subsystem display metadata ────────────────────────────────
+SUBSYSTEM_META = {
+    "thermal":    {"icon": "🌡️", "label": "Thermal / Cooling",  "color": "#fb923c"},
+    "electrical": {"icon": "⚡",  "label": "Electrical / Power", "color": "#facc15"},
+    "braking":    {"icon": "🛑",  "label": "Braking System",     "color": "#c084fc"},
+    "traction":   {"icon": "⚙️",  "label": "Traction System",    "color": "#34d399"},
+}
+
 WINDOW_SIZE    = 60     # 60 rows ≈ 2 minutes at 2s interval
 STRIDE         = 10     # slide window every 10 rows
 MODEL_DIR      = "output/anomaly_model"

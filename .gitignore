@@ -40,3 +40,9 @@ locointel/output/
 *.parquet
 *.csv
 *.zip
+
+locointel/output/
+*.parquet
+*.log
+*.csv
+*.zip

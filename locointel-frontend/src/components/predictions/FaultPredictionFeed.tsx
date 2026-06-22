@@ -47,19 +47,45 @@ const RISK_BG: Record<string, string> = {
   LOW: "bg-green-500/10 border-green-500/30",
 };
 const FAULT_ICON: Record<string, string> = {
-  emergency_brake: "🛑", traction_fault: "⚙️",
-  power_fault: "⚡", communication_fault: "📡",
-  other: "⚠️", normal: "✅",
+  emergency_brake:     "🛑",
+  pantograph_fault:    "⚡",
+  vcb_fault:           "🔌",
+  traction_fault:      "⚙️",
+  power_fault:         "⚡",
+  communication_fault: "📡",
+  braking_fault:       "🛑",
+  cooling_fault:       "🌡️",
+  auxiliary_fault:     "🔧",
+  speed_sensor_fault:  "📍",
+  earth_fault:         "⚠️",
+  compressor_fault:    "💨",
+  battery_fault:       "🔋",
+  fire_alarm:          "🔥",
+  other:               "⚠️",
+  normal:              "✅",
 };
 const FAULT_NAME: Record<string, string> = {
-  emergency_brake: "Emergency Brake", traction_fault: "Traction Fault",
-  power_fault: "Power Fault", communication_fault: "Comm Fault",
-  other: "Other", normal: "Normal",
+  emergency_brake:     "Emergency Brake",
+  pantograph_fault:    "Pantograph Fault",
+  vcb_fault:           "VCB Fault",
+  traction_fault:      "Traction Fault",
+  power_fault:         "Power Fault",
+  communication_fault: "Comm Fault",
+  braking_fault:       "Braking Fault",
+  cooling_fault:       "Cooling Fault",
+  auxiliary_fault:     "Auxiliary Fault",
+  speed_sensor_fault:  "Speed Sensor",
+  earth_fault:         "Earth Fault",
+  compressor_fault:    "Compressor Fault",
+  battery_fault:       "Battery Fault",
+  fire_alarm:          "Fire Alarm",
+  other:               "Other",
+  normal:              "Normal",
 };
 
 function pct(p: number) { return `${Math.round(p * 100)}%`; }
 function faultLabel(c: string) {
-  return `${FAULT_ICON[c] ?? "⚠️"} ${FAULT_NAME[c] ?? c}`;
+  return `${FAULT_ICON[c] ?? ""} ${FAULT_NAME[c] ?? c}`;
 }
 
 // ── Sub-components ────────────────────────────────────────────
@@ -94,7 +120,7 @@ function ForecastCard({ event, onClick }: { event: ForecastEvent; onClick: () =>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-base">{FAULT_ICON[event.fault_category] ?? "⚠️"}</span>
-            <span className="text-white font-semibold text-sm truncate">
+            <span className="text-black font-semibold text-sm truncate">
               {FAULT_NAME[event.fault_category] ?? event.fault_category}
             </span>
           </div>
@@ -177,8 +203,8 @@ function EventDetailModal({ event, onClose }: { event: ForecastEvent; onClose: (
                 <div className="flex gap-3">
                   <span className="text-slate-500">{s.current_value != null ? Number(s.current_value).toFixed(2) : "—"}</span>
                   <span className="font-semibold w-14 text-right"
-                    style={{ color: s.impact >= 0 ? "#ef4444" : "#22c55e" }}>
-                    {s.impact != null ? `${s.impact >= 0 ? "+" : ""}${Number(s.impact).toFixed(3)}` : "—"}
+                    style={{ color: (s.impact ?? 0) >= 0 ? "#ef4444" : "#22c55e" }}>
+                       {s.impact != null ? `${s.impact >= 0 ? "+" : ""}${Number(s.impact).toFixed(3)}` : "—"}
                   </span>
                 </div>
               </div>
@@ -271,7 +297,7 @@ export default function FaultPredictionFeed() {
   if (!ready) return (
     <div className="h-full flex items-center justify-center text-center px-8">
       <div>
-        <div className="text-4xl mb-4">🤖</div>
+        <div className="text-4xl mb-4"></div>
         <div className="text-white font-semibold text-lg mb-2">Fault Model Not Trained</div>
         <div className="text-slate-400 text-sm mb-4">Run the training pipeline first.</div>
         <code className="text-xs bg-slate-800 text-sky-400 px-3 py-2 rounded-lg block">
@@ -288,7 +314,7 @@ export default function FaultPredictionFeed() {
       <div className="px-5 pt-4 pb-3 border-b border-slate-800 flex-shrink-0">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="text-white font-bold text-base">7-Day Fault Forecast</h2>
+            <h2 className="text-black font-bold text-base">7-Day Fault Forecast</h2>
             <p className="text-slate-500 text-xs mt-0.5">
               {forecast.length} predicted events across {fleet.length} locomotive{fleet.length !== 1 ? "s" : ""}
             </p>
@@ -304,7 +330,7 @@ export default function FaultPredictionFeed() {
           {(["HIGH", "MEDIUM", "LOW"] as const).map(level => (
             <button key={level} onClick={() => setFilter(filter === level ? "ALL" : level)}
               className={`rounded-lg border p-2.5 text-left transition-all hover:brightness-110
-                ${filter === level ? RISK_BG[level] : "bg-slate-900/60 border-slate-800"}`}>
+                ${filter === level ? RISK_BG[level] : "bg-gradient-to-r from-sky-500/10 to-red-500/0 hover:border-gradient-to-r-slate-800 to-red-500/0"}`}>
               <div className="text-[10px] text-slate-500 uppercase tracking-wider">{level}</div>
               <div className="text-xl font-bold mt-0.5" style={{ color: RISK_COLOR[level] }}>
                 {counts[level]}

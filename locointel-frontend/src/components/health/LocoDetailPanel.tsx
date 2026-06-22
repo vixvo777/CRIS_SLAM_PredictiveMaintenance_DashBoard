@@ -56,13 +56,13 @@ export default function LocoDetailPanel({ locoid, onClose }: Props) {
   const s = detail.sensors;
 
   return (
-    <div className="w-96 h-full bg-slate-900 border-l border-slate-800 flex flex-col overflow-hidden">
+    <div className="w-96 h-full bg-white border-l border-slate-800 flex flex-col overflow-hidden">
 
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-white">🚂 {locoid}</span>
+            <span className="text-lg font-bold text-black"> {locoid}</span>
             <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${STATUS_BG[h.status]}`}>
               {h.status}
             </span>
@@ -76,7 +76,7 @@ export default function LocoDetailPanel({ locoid, onClose }: Props) {
           </div>
         </div>
         <button onClick={onClose}
-          className="text-slate-500 hover:text-white w-7 h-7 rounded-full hover:bg-slate-800 flex items-center justify-center text-lg">
+          className="text-slate-500 hover:text-white w-7 h-7 rounded-full hover:bg-gray flex items-center justify-center text-lg">
           ×
         </button>
       </div>
@@ -138,7 +138,7 @@ export default function LocoDetailPanel({ locoid, onClose }: Props) {
                     <button key={h} onClick={() => setHours(h)}
                       className={`text-xs px-2 py-0.5 rounded border transition-colors
                         ${hours === h
-                          ? "bg-sky-500/20 border-sky-500/40 text-sky-400"
+                          ? "bg-white border-sky-500/40 text-sky-400"
                           : "border-slate-700 text-slate-500 hover:text-slate-300"
                         }`}>
                       {h}h
@@ -146,7 +146,7 @@ export default function LocoDetailPanel({ locoid, onClose }: Props) {
                   ))}
                 </div>
               </div>
-              <div className="bg-slate-800/50 rounded-xl p-3 border border-slate-700/50">
+              <div className="bg-white rounded-xl p-3 border border-slate-700/50">
                 <HealthTrendChart data={trend} showSubsystems={showSubs} />
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function LocoDetailPanel({ locoid, onClose }: Props) {
             {/* Emergency brake alert */}
             {s.emergency_brake && (
               <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-red-500/15 border border-red-500/40">
-                <span className="text-red-400 text-lg">🚨</span>
+                <span className="text-red-400 text-lg"></span>
                 <span className="text-red-400 font-semibold text-sm">Emergency Brake Active</span>
               </div>
             )}

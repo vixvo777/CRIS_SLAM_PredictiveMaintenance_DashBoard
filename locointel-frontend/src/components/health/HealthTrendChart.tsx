@@ -19,7 +19,7 @@ interface Props {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs shadow-xl">
+    <div className="bg-white border border-slate-700 rounded-lg p-3 text-xs shadow-xl">
       <p className="text-slate-400 mb-2">
         {new Date(label).toLocaleString("en-IN", {
           month: "short", day: "2-digit",

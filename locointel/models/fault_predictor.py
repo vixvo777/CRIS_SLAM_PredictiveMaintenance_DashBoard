@@ -24,16 +24,9 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Constants
+# Constants — import from fault_categories for single source of truth
 # ---------------------------------------------------------------------------
-FAULT_LABELS = [
-    "normal",
-    "emergency_brake",
-    "traction_fault",
-    "power_fault",
-    "communication_fault",
-    "other",
-]
+from models.fault_categories import FAULT_LABELS, categorise_fault
 
 FEATURE_KEYWORDS = [
     "_roll",

@@ -1,226 +1,188 @@
-# ============================================================
-#  LocoIntel — models/anomaly_store.py
-#  Phase 4: Serves pre-computed anomaly scores to the API.
-# ============================================================
+"""
+LocoIntel — models/anomaly_store.py
+Phase 4: Serves pre-computed anomaly scores with operational context filtering.
+See models/operational_config.py for full filtering rationale.
+"""
 
 import sys as _sys, os as _os
-_PROJECT_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
-if _PROJECT_ROOT not in _sys.path:
-    _sys.path.insert(0, _PROJECT_ROOT)
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+if _ROOT not in _sys.path:
+    _sys.path.insert(0, _ROOT)
 
 import pandas as pd
 import numpy as np
 import logging
 from pathlib import Path
 from typing import Optional
-from datetime import datetime
 
 from models.anomaly_detector import (
     load_model, score_dataframe,
-    ANOMALY_SENSOR_GROUPS, ALL_ANOMALY_SENSORS, SENSOR_LABELS,
-    WINDOW_SIZE,
+    ANOMALY_SENSOR_GROUPS, ALL_ANOMALY_SENSORS, SENSOR_LABELS, WINDOW_SIZE,
+)
+from models.operational_config import (
+    STATIONARY_KMH, SUPPRESSED_SENSORS, STATIONARY_SUPPRESSED,
+    THERMAL_PRESSURE_SENSORS, SENSOR_THRESHOLDS, GLITCH_BURST_ROWS,
+    SUSTAINED_BURST_ROWS, GLITCH_ERROR_OVERRIDE, HIGH_RECON_ERROR,
+    MEDIUM_RECON_ERROR, add_operational_context,
 )
 from config.settings import CLEAN_SIGNAL_PATH
 
-SCORES_PATH = _os.path.join(_PROJECT_ROOT, "output", "anomaly_scores.parquet")
-
+SCORES_PATH = _os.path.join(_ROOT, "output", "anomaly_scores.parquet")
 logger = logging.getLogger(__name__)
 
-# ── Physics-based thresholds ──────────────────────────────────
-SENSOR_THRESHOLDS = {
-    "xtempmotor1_2":  {"warn": 70,   "crit": 100,  "inverted": False},
-    "xtempmotor2_2":  {"warn": 70,   "crit": 100,  "inverted": False},
-    "xtempmotor3_2":  {"warn": 70,   "crit": 100,  "inverted": False},
-    "xatmp1oeltr_2":  {"warn": 60,   "crit": 90,   "inverted": False},
-    "xatmp2oeltr_2":  {"warn": 60,   "crit": 90,   "inverted": False},
-    "xu_battery":     {"warn": 102,  "crit": 95,   "inverted": True},
-    "xadrucktr_2":    {"warn": 3.5,  "crit": 2.0,  "inverted": True},
-    "xadrucksr_2":    {"warn": 3.5,  "crit": 2.0,  "inverted": True},
-    "xprautobkln":    {"warn": 3.5,  "crit": 2.0,  "inverted": True},
-    "gpsspeed":       {"warn": 120,  "crit": 140,  "inverted": False},
-    "xuprim_1":       {"warn": 260,  "crit": 300,  "inverted": False},
-    "xiprim_1":       {"warn": 35,   "crit": 45,   "inverted": False},
-    "nsc1_xafun":     {"warn": 49,   "crit": 48,   "inverted": True},
-    "nsc2_xafun":     {"warn": 49,   "crit": 48,   "inverted": True},
-}
-
 BINARY_SENSORS = {
-    "mprswemgbk", "mparkbkapp", "bresvigpebk",
-    "mtrcctract1", "mtrcctract2", "mvcb_on",
-    "ltrvdirfor", "ltrvdirrev", "lconstspeed",
+    "mprswemgbk","mparkbkapp","bresvigpebk",
+    "mtrcctract1","mtrcctract2","mvcb_on",
+    "ltrvdirfor","ltrvdirrev","lconstspeed",
 }
 
-SEVERITY_THRESHOLDS = {"HIGH": 0.80, "MEDIUM": 0.50, "LOW": 0.0}
 
-
-def _safe_float(v, default=0.0) -> float:
-    """Convert to Python float, replacing NaN/Inf/None with default."""
+def _safe(v, d=0.0):
     try:
         f = float(v)
-        if f != f or f == float('inf') or f == float('-inf'):
-            return default
-        return f
+        return d if (f != f or abs(f) == float('inf')) else f
     except Exception:
-        return default
+        return d
 
 
-def _value_to_severity(sensor: str, value: float) -> Optional[str]:
-    t = SENSOR_THRESHOLDS.get(sensor)
-    if t is None:
-        return None
-    inv = t.get("inverted", False)
-    if inv:
-        if value <= t["crit"]:  return "HIGH"
-        if value <= t["warn"]:  return "MEDIUM"
-        return "LOW"
-    else:
-        if value >= t["crit"]:  return "HIGH"
-        if value >= t["warn"]:  return "MEDIUM"
-        return "LOW"
-
-
-def _score_to_severity(score: float) -> str:
-    if score >= SEVERITY_THRESHOLDS["HIGH"]:   return "HIGH"
-    if score >= SEVERITY_THRESHOLDS["MEDIUM"]: return "MEDIUM"
-    return "LOW"
-
-
-def _sensor_to_subsystem(sensor: str) -> str:
-    for subsys, sensors in ANOMALY_SENSOR_GROUPS.items():
+def _subsystem(sensor):
+    for sub, sensors in ANOMALY_SENSOR_GROUPS.items():
         if sensor in sensors:
-            return subsys
+            return sub
     return "other"
 
 
-class AnomalyStore:
+def _physics_sev(sensor, actual, moving):
+    t = SENSOR_THRESHOLDS.get(sensor)
+    if not t:
+        return None
+    if sensor in STATIONARY_SUPPRESSED and not moving:
+        return None
+    inv = t["inv"]
+    if inv:
+        if actual <= t["crit"]: return "HIGH"
+        if actual <= t["warn"]: return "MEDIUM"
+        return "LOW"
+    else:
+        if actual >= t["crit"]: return "HIGH"
+        if actual >= t["warn"]: return "MEDIUM"
+        return "LOW"
 
+
+def _cap_severity(sev, max_sev):
+    order = {"LOW": 0, "MEDIUM": 1, "HIGH": 2}
+    return sev if order.get(sev, 0) <= order.get(max_sev, 2) else max_sev
+
+
+class AnomalyStore:
     def __init__(self):
         self._df: Optional[pd.DataFrame] = None
         self._loaded = False
 
-    def load(self, signal_df: Optional[pd.DataFrame] = None):
+    def load(self, signal_df=None):
         if Path(SCORES_PATH).exists():
-            logger.info(f"Loading pre-computed anomaly scores from {SCORES_PATH}")
-            self._df = pd.read_parquet(SCORES_PATH)
+            logger.info(f"Loading anomaly scores from {SCORES_PATH}")
+            df = pd.read_parquet(SCORES_PATH)
 
-            if "anomaly_score" in self._df.columns:
-                self._df["anomaly_score"] = self._df["anomaly_score"].rank(pct=True)
+            # Clean NaN locos
+            df = df.dropna(subset=["locoid"])
+            df["locoid"]     = df["locoid"].astype(str).str.strip()
+            df["devicetime"] = pd.to_datetime(df["devicetime"], errors="coerce")
 
-            for col in ["anomaly_thermal", "anomaly_electrical",
-                        "anomaly_braking", "anomaly_traction"]:
-                if col in self._df.columns:
-                    raw = self._df[col]
+            # Rank-normalize anomaly score to 0-1
+            if "anomaly_score" in df.columns:
+                df["anomaly_score"] = df["anomaly_score"].rank(pct=True)
+
+            # Normalize subsystem scores
+            for col in ["anomaly_thermal","anomaly_electrical",
+                        "anomaly_braking","anomaly_traction"]:
+                if col in df.columns:
+                    raw = df[col]
                     p05, p95 = raw.quantile(0.05), raw.quantile(0.95)
-                    if p95 > p05:
-                        self._df[col] = ((raw - p05) / (p95 - p05)).clip(0, 1)
-                    else:
-                        self._df[col] = 0.5
+                    df[col] = ((raw - p05)/(p95 - p05)).clip(0,1) if p95 > p05 else 0.5
 
-            self._df["anomaly_flag"] = self._df["anomaly_score"] > 0.75
-            self._df["devicetime"]   = pd.to_datetime(self._df["devicetime"], errors="coerce")
-            self._df["locoid"]       = self._df["locoid"].astype(str).str.strip()
+            df["anomaly_flag"] = df["anomaly_score"] > 0.75
 
-            logger.info(f"Loaded {len(self._df):,} scored rows")
+            # Add operational context (halt detection, recovery windows)
+            logger.info("Computing operational context (halt detection)…")
+            df = add_operational_context(df)
+
+            self._df = df
             self._loaded = True
+            logger.info(
+                f"Loaded {len(df):,} rows | "
+                f"Moving: {df['_moving'].mean():.1%} | "
+                f"In recovery: {df['_in_recovery'].mean():.1%}"
+            )
             return
 
         artifacts = load_model()
         if artifacts and signal_df is not None:
-            logger.info("Running anomaly inference on signal data...")
+            logger.info("Running anomaly inference…")
             self._df = score_dataframe(signal_df, artifacts)
             self._df.to_parquet(SCORES_PATH, index=False)
-            logger.info(f"Inference complete. Saved to {SCORES_PATH}")
             self._loaded = True
             return
 
-        logger.warning("No anomaly scores found — generating synthetic demo data")
-        self._df = self._generate_synthetic(signal_df)
-        self._loaded = True
+        logger.warning("No anomaly data available.")
+        self._df = pd.DataFrame()
+        self._loaded = False
 
-    def _generate_synthetic(self, signal_df: Optional[pd.DataFrame]) -> pd.DataFrame:
-        if signal_df is not None:
-            df = signal_df.copy()
-        else:
-            try:
-                df = pd.read_parquet(CLEAN_SIGNAL_PATH)
-            except Exception:
-                logger.error("Cannot generate synthetic data — no signal data available")
-                return pd.DataFrame()
-
-        df["devicetime"] = pd.to_datetime(df["devicetime"], errors="coerce")
-        df["locoid"]     = df["locoid"].astype(str).str.strip()
-
-        rng      = np.random.default_rng(42)
-        n        = len(df)
-        loco_ids = df["locoid"].astype(str).values
-
-        loco_risk    = {"31604": (0.15, 0.05), "99001": (0.45, 0.15),
-                        "99002": (0.75, 0.15), "99003": (0.55, 0.18)}
-        default_risk = (0.25, 0.10)
-
-        base_score = np.zeros(n)
-        for i, lid in enumerate(loco_ids):
-            mu, sigma = loco_risk.get(lid, default_risk)
-            base_score[i] = np.clip(rng.normal(mu, sigma), 0, 1)
-
-        spike_idx = rng.choice(n, size=int(n * 0.03), replace=False)
-        base_score[spike_idx] = np.clip(
-            base_score[spike_idx] + rng.uniform(0.2, 0.4, len(spike_idx)), 0, 1
-        )
-
-        df["anomaly_score"] = base_score
-        df["anomaly_flag"]  = base_score > 0.60
-
-        for subsys in ANOMALY_SENSOR_GROUPS:
-            sub_score = (base_score * rng.uniform(0.5, 1.5, n)).clip(0, 1)
-            df[f"anomaly_{subsys}"] = sub_score
-
-        for sensor in ALL_ANOMALY_SENSORS:
-            if sensor in df.columns:
-                err = (rng.exponential(0.05, n) * base_score).clip(0, 2)
-                df[f"{sensor}_recon_error"] = err
-                df[f"{sensor}_is_anomaly"]  = err > 0.15
-
-        return df
-
-    # ── Query methods ─────────────────────────────────────────────
-
-    def get_fleet_anomaly_summary(self) -> list[dict]:
+    # ── Fleet summary ─────────────────────────────────────────
+    def get_fleet_anomaly_summary(self):
         if self._df is None or self._df.empty:
             return []
-
         results = []
-        for locoid, group in self._df.groupby("locoid"):
-            max_score = _safe_float(group["anomaly_score"].max())
-            count_24h = int(group["anomaly_flag"].sum())
+        for locoid, grp in self._df.groupby("locoid"):
+            max_score = _safe(grp["anomaly_score"].max())
+            # Only count anomalies while moving AND not in recovery
+            op_grp   = grp[grp["_moving"] & ~grp["_suppress_all"]]
+            count_24h = int((op_grp["anomaly_score"] > 0.75).sum())
 
-            sensor_cols = [c for c in group.columns if c.endswith("_recon_error")]
-            top_sensor  = "unknown"
-            top_subsys  = "unknown"
-            if sensor_cols:
-                means      = group[sensor_cols].mean()
+            # Best sensor = highest error while moving, excluding suppressed
+            sensor_cols = [
+                c for c in grp.columns
+                if c.endswith("_recon_error")
+                and c.replace("_recon_error","") not in SUPPRESSED_SENSORS
+                and c.replace("_recon_error","") not in BINARY_SENSORS
+            ]
+            top_sensor = "unknown"
+            top_subsys = "unknown"
+            if sensor_cols and not op_grp.empty:
+                means      = op_grp[sensor_cols].mean()
                 top_col    = means.idxmax()
-                top_sensor = top_col.replace("_recon_error", "")
-                top_subsys = _sensor_to_subsystem(top_sensor)
+                top_sensor = top_col.replace("_recon_error","")
+                top_subsys = _subsystem(top_sensor)
 
             results.append({
                 "locoid":            str(locoid),
-                "max_anomaly_score": round(max_score * 100),
+                "max_anomaly_score": int(round(max_score * 100)),
                 "anomaly_count_24h": count_24h,
                 "top_sensor":        str(top_sensor),
                 "top_subsystem":     str(top_subsys),
             })
-
         return sorted(results, key=lambda x: -x["max_anomaly_score"])
 
-    def get_top_anomaly_events(self, limit: int = 50) -> list[dict]:
+    # ── Top events ────────────────────────────────────────────
+    def get_top_anomaly_events(self, limit=50):
         if self._df is None or self._df.empty:
             return []
 
-        anomalous = self._df[self._df["anomaly_flag"]].copy()
+        # Only anomalous rows that are NOT suppressed
+        anomalous = self._df[
+            self._df["anomaly_flag"] &
+            ~self._df["_suppress_all"]
+        ].copy()
         if anomalous.empty:
             return []
 
+        # Burst lengths
+        anomalous = anomalous.sort_values(["locoid","devicetime"])
+        anomalous["_grp"] = (
+            (anomalous["anomaly_flag"] != anomalous["anomaly_flag"].shift()) |
+            (anomalous["locoid"] != anomalous["locoid"].shift())
+        ).cumsum()
+        anomalous["_burst"] = anomalous.groupby("_grp")["_grp"].transform("count")
         anomalous = anomalous.sort_values("anomaly_score", ascending=False)
 
         events = []
@@ -228,77 +190,121 @@ class AnomalyStore:
             if len(events) >= limit:
                 break
 
-            sensor_err_cols = [
+            moving     = bool(row.get("_moving", True))
+            in_rec     = bool(row.get("_in_recovery", False))
+            burst      = int(row.get("_burst", 1))
+            max_sev    = str(row.get("_max_severity", "HIGH"))
+            supp_therm = bool(row.get("_suppress_thermal", False))
+            halt_dur   = _safe(row.get("_halt_duration_min", 0))
+
+            # Sensor selection
+            err_cols = [
                 c for c in row.index
                 if c.endswith("_recon_error")
-                and c.replace("_recon_error", "") not in BINARY_SENSORS
+                and c.replace("_recon_error","") not in BINARY_SENSORS
+                and c.replace("_recon_error","") not in SUPPRESSED_SENSORS
+                and c.replace("_recon_error","") not in STATIONARY_SUPPRESSED
             ]
-            if not sensor_err_cols:
+            if supp_therm:
+                err_cols = [c for c in err_cols
+                            if c.replace("_recon_error","") not in THERMAL_PRESSURE_SENSORS]
+            if not err_cols:
                 continue
 
             errs = {
-                c.replace("_recon_error", ""): _safe_float(row[c])
-                for c in sensor_err_cols
-                if pd.notna(row[c]) and _safe_float(row[c]) > 0
+                c.replace("_recon_error",""): _safe(row[c])
+                for c in err_cols
+                if pd.notna(row[c]) and _safe(row[c]) > 0
             }
             if not errs:
                 continue
 
             top_sensor = max(errs, key=errs.get)
-            actual     = _safe_float(row.get(top_sensor, 0))
-            err_val    = _safe_float(row.get(f"{top_sensor}_recon_error", 0))
+            err_val    = errs[top_sensor]
+            actual     = _safe(row.get(top_sensor, 0))
             expected   = actual - err_val
 
-            sensor_range = max(abs(actual), abs(expected), 1.0)
-            if abs(actual - expected) / sensor_range < 0.02:
+            # Glitch filter
+            if burst <= GLITCH_BURST_ROWS and err_val < GLITCH_ERROR_OVERRIDE:
                 continue
 
-            score    = _safe_float(row["anomaly_score"])
-            severity = _value_to_severity(top_sensor, actual) or _score_to_severity(score)
+            # Trivial difference filter
+            rng = max(abs(actual), abs(expected), 1.0)
+            if abs(actual - expected) / rng < 0.02:
+                continue
+
+            # Severity
+            phys_sev = _physics_sev(top_sensor, actual, moving)
+            if err_val >= HIGH_RECON_ERROR and burst >= SUSTAINED_BURST_ROWS:
+                err_sev = "HIGH"
+            elif err_val >= HIGH_RECON_ERROR or burst >= SUSTAINED_BURST_ROWS:
+                err_sev = "MEDIUM"
+            elif err_val >= MEDIUM_RECON_ERROR:
+                err_sev = "MEDIUM"
+            else:
+                err_sev = "LOW"
+
+            severity = _cap_severity(phys_sev or err_sev, max_sev)
+
+            # Build human-readable context note
+            t = SENSOR_THRESHOLDS.get(top_sensor, {})
+            context_parts = []
+            if t:
+                context_parts.append(
+                    f"{t.get('desc','sensor')} | "
+                    f"warn={t.get('warn','?')}{t.get('unit','')} "
+                    f"crit={t.get('crit','?')}{t.get('unit','')}"
+                )
+            if in_rec:
+                context_parts.append(
+                    f"Post-halt recovery "
+                    f"({'long halt' if halt_dur >= 60 else 'short halt'} "
+                    f"{halt_dur:.0f} min)"
+                )
+            if burst <= GLITCH_BURST_ROWS:
+                context_parts.append(f"Short burst ({burst*2}s)")
+            elif burst >= SUSTAINED_BURST_ROWS:
+                context_parts.append(f"Sustained ({burst*2}s) — investigate")
 
             events.append({
-                "locoid":         str(row["locoid"]),
-                "timestamp":      str(row["devicetime"]),
-                "sensor":         str(top_sensor),
-                "sensor_label":   str(SENSOR_LABELS.get(top_sensor, top_sensor)),
-                "anomaly_score":  int(round(score * 100)),
-                "actual_value":   round(actual, 3),
-                "expected_value": round(expected, 3),
-                "subsystem":      str(_sensor_to_subsystem(top_sensor)),
-                "severity":       str(severity),
+                "locoid":             str(row["locoid"]),
+                "timestamp":          str(row["devicetime"]),
+                "sensor":             str(top_sensor),
+                "sensor_label":       str(SENSOR_LABELS.get(top_sensor, top_sensor)),
+                "anomaly_score":      int(round(_safe(row["anomaly_score"]) * 100)),
+                "actual_value":       round(actual, 3),
+                "expected_value":     round(expected, 3),
+                "subsystem":          str(_subsystem(top_sensor)),
+                "severity":           str(severity),
+                "moving":             moving,
+                "in_recovery":        in_rec,
+                "burst_duration_sec": burst * 2,
+                "sustained":          burst >= SUSTAINED_BURST_ROWS,
+                "context":            " | ".join(context_parts),
             })
 
         return events
 
-    def get_loco_anomaly_timeline(self, locoid: str, hours: int = 24) -> list[dict]:
+    # ── Timeline ──────────────────────────────────────────────
+    def get_loco_anomaly_timeline(self, locoid, hours=24):
         if self._df is None or self._df.empty:
             return []
-
-        df = self._df.copy()
-        df["locoid"] = df["locoid"].astype(str).str.strip()
-        df = df[df["locoid"] == str(locoid).strip()].copy()
-        logger.info(f"Anomaly timeline: loco={locoid}, matched={len(df)} rows")
-
+        df = self._df[self._df["locoid"] == str(locoid).strip()].copy()
         if df.empty:
             return []
-
         df = df.sort_values("devicetime")
-        cutoff    = df["devicetime"].max() - pd.Timedelta(hours=hours)
-        df        = df[df["devicetime"] >= cutoff].set_index("devicetime")
-
-        resample_cols = ["anomaly_score"] + [
-            f"anomaly_{s}" for s in ANOMALY_SENSOR_GROUPS
-            if f"anomaly_{s}" in df.columns
+        cutoff = df["devicetime"].max() - pd.Timedelta(hours=hours)
+        df     = df[df["devicetime"] >= cutoff].set_index("devicetime")
+        cols   = ["anomaly_score"] + [
+            f"anomaly_{s}" for s in ANOMALY_SENSOR_GROUPS if f"anomaly_{s}" in df.columns
         ]
-        valid_cols = [c for c in resample_cols if c in df.columns]
-        resampled  = df[valid_cols].resample("5min").mean()
-
+        resampled = df[[c for c in cols if c in df.columns]].resample("5min").mean()
         return [
             {
                 "timestamp":    str(ts),
-                "anomaly_score": round(_safe_float(row.get("anomaly_score", 0)), 4),
+                "anomaly_score": round(_safe(row.get("anomaly_score",0)), 4),
                 "subsystem_scores": {
-                    s: round(_safe_float(row.get(f"anomaly_{s}", 0)), 4)
+                    s: round(_safe(row.get(f"anomaly_{s}",0)), 4)
                     for s in ANOMALY_SENSOR_GROUPS
                 },
             }
@@ -306,34 +312,28 @@ class AnomalyStore:
             if pd.notna(row.get("anomaly_score"))
         ]
 
-    def get_sensor_anomaly(
-        self, locoid: str, sensor: str, limit: int = 500
-    ) -> list[dict]:
+    # ── Sensor chart ──────────────────────────────────────────
+    def get_sensor_anomaly(self, locoid, sensor, limit=500):
         if self._df is None or self._df.empty:
             return []
-
         err_col  = f"{sensor}_recon_error"
         flag_col = f"{sensor}_is_anomaly"
-
         if sensor not in self._df.columns or err_col not in self._df.columns:
             return []
-
-        df = self._df.copy()
-        df["locoid"] = df["locoid"].astype(str).str.strip()
-        df = df[df["locoid"] == str(locoid).strip()].copy()
+        df = self._df[self._df["locoid"] == str(locoid).strip()].copy()
         df = df.sort_values("devicetime").tail(limit)
-
         return [
             {
                 "timestamp":     str(row["devicetime"]),
-                "actual":        round(_safe_float(row.get(sensor, 0)), 4),
-                "reconstructed": round(_safe_float(row.get(sensor, 0)) - _safe_float(row.get(err_col, 0)), 4),
-                "error":         round(_safe_float(row.get(err_col, 0)), 6),
+                "actual":        round(_safe(row.get(sensor, 0)), 4),
+                "reconstructed": round(_safe(row.get(sensor,0)) - _safe(row.get(err_col,0)), 4),
+                "error":         round(_safe(row.get(err_col, 0)), 6),
                 "is_anomaly":    bool(row.get(flag_col, False)),
+                "moving":        bool(row.get("_moving", True)),
+                "in_recovery":   bool(row.get("_in_recovery", False)),
             }
             for _, row in df.iterrows()
         ]
 
 
-# ── Global singleton ──────────────────────────────────────────
 anomaly_store = AnomalyStore()

@@ -36,33 +36,53 @@ try:
 except ImportError:
     FEATURES_PATH = os.path.join(_ROOT, "output", "features.parquet")
 
-from models.fault_predictor import FaultPredictor, FAULT_LABELS, _select_feature_cols
+from models.fault_predictor import FaultPredictor, _select_feature_cols
+from models.fault_categories import FAULT_LABELS, categorise_fault
 
 # ---------------------------------------------------------------------------
-# Config — tuned for your actual label distribution:
-#   normal=11883  other=2779  power_fault=730  emergency_brake=175
+# Config
 # ---------------------------------------------------------------------------
 RANDOM_STATE   = 42
 TEST_SIZE      = 0.2
-
-# Keep this many normal rows — roughly 1:1 with total fault rows
-NORMAL_CAP     = 3684   # ~= 2779+730+175
-
-# Minimum samples per minority class before we try SMOTE
+NORMAL_CAP     = 3684
 SMOTE_MIN      = 10
 
 
 # ---------------------------------------------------------------------------
-# Label validation
+# Label building — remap using fault_categories
 # ---------------------------------------------------------------------------
 def _build_labels(df: pd.DataFrame) -> pd.DataFrame:
-    if "label" in df.columns:
-        logger.info("'label' column found — using as-is.")
-        # Remap any unseen labels to 'other'
-        df = df.copy()
-        df["label"] = df["label"].where(df["label"].isin(FAULT_LABELS), other="other")
-        return df
-    raise ValueError("No 'label' column found in features.parquet.")
+    if "label" not in df.columns:
+        raise ValueError("No 'label' column found in features.parquet.")
+
+    df = df.copy()
+
+    # If matched_fault_text or matched_fault_category exist, use them to
+    # remap 'other' labels to more specific categories
+    has_text = "matched_fault_text" in df.columns
+    has_code = "matched_fault_id" in df.columns or "fault_label_id" in df.columns
+    code_col = "fault_label_id" if "fault_label_id" in df.columns else "matched_fault_id"
+
+    def remap(row):
+        lbl = str(row.get("label", "normal"))
+        if lbl == "normal":
+            return "normal"
+        # Try to get more specific category from fault code/text
+        code = row.get(code_col) if has_code else None
+        text = row.get("matched_fault_text") if has_text else None
+        cat  = categorise_fault(errorinfo2=code, fault_text=text)
+        # Only use if more specific than 'other'
+        return cat if cat != "other" else lbl
+
+    logger.info("Remapping labels using fault_categories mapping …")
+    df["label"] = df.apply(remap, axis=1)
+
+    # Keep only labels in FAULT_LABELS
+    df["label"] = df["label"].where(df["label"].isin(FAULT_LABELS), other="other")
+
+    logger.info("Label distribution after remap:\n%s",
+                df["label"].value_counts().to_string())
+    return df
 
 
 # ---------------------------------------------------------------------------

@@ -46,8 +46,11 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
       });
 
       L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        { attribution: "© OpenStreetMap © CARTO", subdomains: "abcd", maxZoom: 19 }
+       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+       {
+        attribution: "© OpenStreetMap contributors",
+         maxZoom: 19,
+         }
       ).addTo(map);
 
       mapRef.current = map;
@@ -100,7 +103,7 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
             border-radius:8px;font-family:system-ui,sans-serif;font-size:13px;
             border:1px solid ${color}40;min-width:180px;">
             <div style="font-weight:700;font-size:14px;color:${color};margin-bottom:8px;">
-              🚂 Loco ${loco.locoid}
+               Loco ${loco.locoid}
             </div>
             <div>Status: <span style="color:${color};font-weight:600;">${loco.health.status}</span></div>
             <div>Health: <b>${loco.health.composite.toFixed(1)}</b>/100</div>
@@ -150,7 +153,7 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
         if (points.length < 2) return;
         const latlngs = points.map((p: RoutePoint) => [p.lat, p.lng] as [number, number]);
         routeRef.current = L.polyline(latlngs, {
-          color: "#7dd3fc", weight: 3, opacity: 0.7, dashArray: "6,4",
+          color: "#000000", weight: 3, opacity: 0.7, dashArray: "6,4",
         }).addTo(map);
         map.flyToBounds(routeRef.current.getBounds(), { padding: [40, 40], duration: 1.2 });
       } catch (e) {
@@ -179,7 +182,7 @@ export default function FleetMap({ locos, selectedLocoid, onSelectLoco }: FleetM
       {mapReady && locos.filter(l => l.latitude && l.longitude).length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="bg-slate-900/80 border border-slate-700 rounded-xl px-6 py-4 text-center">
-            <div className="text-2xl mb-2">🚂</div>
+            <div className="text-2xl mb-2"></div>
             <div className="text-slate-300 font-semibold">No GPS data available</div>
             <div className="text-slate-500 text-xs mt-1">Locos may not have latitude/longitude in dataset</div>
           </div>
