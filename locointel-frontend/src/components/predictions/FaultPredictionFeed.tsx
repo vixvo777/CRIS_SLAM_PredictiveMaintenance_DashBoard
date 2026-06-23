@@ -124,7 +124,7 @@ function ForecastCard({ event, onClick }: { event: ForecastEvent; onClick: () =>
               {FAULT_NAME[event.fault_category] ?? event.fault_category}
             </span>
           </div>
-          <div className="text-slate-400 text-xs">Loco {event.locoid}</div>
+          <div className="text-black text-xs">Loco {event.locoid}</div>
           <div className="text-slate-500 text-[11px] mt-1">{event.window_label}</div>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0">

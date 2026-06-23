@@ -24,11 +24,25 @@ from models.operational_config import (
     THERMAL_PRESSURE_SENSORS, SENSOR_THRESHOLDS, GLITCH_BURST_ROWS,
     SUSTAINED_BURST_ROWS, GLITCH_ERROR_OVERRIDE, HIGH_RECON_ERROR,
     MEDIUM_RECON_ERROR, add_operational_context,
+    LOCO_STOPPING_FAULT_CATEGORIES,
 )
 from config.settings import CLEAN_SIGNAL_PATH
 
 SCORES_PATH = _os.path.join(_ROOT, "output", "anomaly_scores.parquet")
 logger = logging.getLogger(__name__)
+
+# Sensors whose anomalies are come-and-go with no speed/operational impact
+# These are excluded from the event feed entirely
+COME_AND_GO_SENSORS = frozenset({
+    "xadrucktr_2",   # Brake pressure — drops periodically, loco keeps running
+    "xadrucksr_2",   # Service reservoir — refills automatically
+    "xprautobkln",   # Auto brake line — fluctuates during normal braking
+    "lbedemand",     # Braking demand — normal during deceleration
+    "nsc1_xafun",    # AC frequency — noise during switching
+    "nsc2_xafun",    # AC frequency — same
+    "xnode_slg1",    # Node status — communication counter
+    "xnode_slg2",    # Node status — same
+})
 
 BINARY_SENSORS = {
     "mprswemgbk","mparkbkapp","bresvigpebk",
@@ -197,13 +211,14 @@ class AnomalyStore:
             supp_therm = bool(row.get("_suppress_thermal", False))
             halt_dur   = _safe(row.get("_halt_duration_min", 0))
 
-            # Sensor selection
+            # Sensor selection — exclude binary, suppressed, come-and-go
             err_cols = [
                 c for c in row.index
                 if c.endswith("_recon_error")
                 and c.replace("_recon_error","") not in BINARY_SENSORS
                 and c.replace("_recon_error","") not in SUPPRESSED_SENSORS
                 and c.replace("_recon_error","") not in STATIONARY_SUPPRESSED
+                and c.replace("_recon_error","") not in COME_AND_GO_SENSORS
             ]
             if supp_therm:
                 err_cols = [c for c in err_cols

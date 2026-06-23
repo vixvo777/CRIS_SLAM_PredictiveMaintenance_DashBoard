@@ -36,8 +36,8 @@ try:
 except ImportError:
     FEATURES_PATH = os.path.join(_ROOT, "output", "features.parquet")
 
-from models.fault_predictor import FaultPredictor, _select_feature_cols
-from models.fault_categories import FAULT_LABELS, categorise_fault
+from models.fault_predictor import FaultPredictor, FAULT_LABELS, IGNORED_FAULT_LABELS, _select_feature_cols
+from models.fault_categories import categorise_fault
 
 # ---------------------------------------------------------------------------
 # Config
@@ -49,7 +49,7 @@ SMOTE_MIN      = 10
 
 
 # ---------------------------------------------------------------------------
-# Label building — remap using fault_categories
+# Label building — remap using fault_categories, drop non-critical faults
 # ---------------------------------------------------------------------------
 def _build_labels(df: pd.DataFrame) -> pd.DataFrame:
     if "label" not in df.columns:
@@ -57,30 +57,36 @@ def _build_labels(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
-    # If matched_fault_text or matched_fault_category exist, use them to
-    # remap 'other' labels to more specific categories
     has_text = "matched_fault_text" in df.columns
-    has_code = "matched_fault_id" in df.columns or "fault_label_id" in df.columns
+    has_code = "fault_label_id" in df.columns or "matched_fault_id" in df.columns
     code_col = "fault_label_id" if "fault_label_id" in df.columns else "matched_fault_id"
 
     def remap(row):
         lbl = str(row.get("label", "normal"))
         if lbl == "normal":
             return "normal"
-        # Try to get more specific category from fault code/text
         code = row.get(code_col) if has_code else None
         text = row.get("matched_fault_text") if has_text else None
         cat  = categorise_fault(errorinfo2=code, fault_text=text)
-        # Only use if more specific than 'other'
         return cat if cat != "other" else lbl
 
-    logger.info("Remapping labels using fault_categories mapping …")
+    logger.info("Remapping labels …")
     df["label"] = df.apply(remap, axis=1)
 
-    # Keep only labels in FAULT_LABELS
-    df["label"] = df["label"].where(df["label"].isin(FAULT_LABELS), other="other")
+    # Relabel ignored (come-and-go, no speed impact) faults as normal
+    ignored_mask = df["label"].isin(IGNORED_FAULT_LABELS)
+    if ignored_mask.sum() > 0:
+        logger.info(
+            "Relabelling %d non-critical fault rows → 'normal': %s",
+            ignored_mask.sum(),
+            df.loc[ignored_mask, "label"].value_counts().to_dict(),
+        )
+        df.loc[ignored_mask, "label"] = "normal"
 
-    logger.info("Label distribution after remap:\n%s",
+    # Keep only valid FAULT_LABELS
+    df["label"] = df["label"].where(df["label"].isin(FAULT_LABELS), other="normal")
+
+    logger.info("Final label distribution:\n%s",
                 df["label"].value_counts().to_string())
     return df
 

@@ -24,9 +24,31 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Constants — import from fault_categories for single source of truth
+# Constants — only faults that STOP or critically impair the loco
 # ---------------------------------------------------------------------------
-from models.fault_categories import FAULT_LABELS, categorise_fault
+from models.fault_categories import categorise_fault
+
+FAULT_LABELS = [
+    "normal",
+    "emergency_brake",   # VCD/vigilance emergency brake — loco halts
+    "vcb_fault",         # VCB trip — power cut, loco stops
+    "pantograph_fault",  # Panto pressure loss — power cut
+    "traction_fault",    # Traction cutout — loco loses traction
+    "earth_fault",       # Earth fault — safety shutdown
+    "fire_alarm",        # Fire/smoke — emergency stop
+]
+
+# Faults excluded from prediction (come-and-go, no speed impact)
+IGNORED_FAULT_LABELS = frozenset({
+    "braking_fault",
+    "cooling_fault",
+    "auxiliary_fault",
+    "communication_fault",
+    "speed_sensor_fault",
+    "battery_fault",
+    "power_fault",
+    "other",
+})
 
 FEATURE_KEYWORDS = [
     "_roll",

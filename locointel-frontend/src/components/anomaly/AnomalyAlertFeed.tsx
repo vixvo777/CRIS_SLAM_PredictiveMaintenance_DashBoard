@@ -146,7 +146,7 @@ export default function AnomalyAlertFeed() {
           </div>
         ) : filtered.map((e, i) => (
           <div key={i}
-            className="bg-sky-500/10 border border-gray-500/10 rounded-xl px-4 py-3
+            className="transition-all bg-sky-500/10 border border-gray-500/10 rounded-xl px-4 py-3
                        flex items-center gap-4 hover:border-slate-600 hover:scale-[1.01] transition-colors cursor-pointer"
             onClick={() => setSelected({ locoid: e.locoid, sensor: e.sensor })}>
 
