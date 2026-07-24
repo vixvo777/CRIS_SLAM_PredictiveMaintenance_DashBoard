@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: "Inter", system-ui, sans-serif;
+  background: #f9fafb;
+  color: #111827;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Leaflet overrides */
+.leaflet-container { background: #e8edf2; font-family: inherit; }
+.leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #374151 !important;
+  border-color: #d1d5db !important;
+  font-weight: 600;
+}
+.leaflet-control-zoom a:hover { background: #f3f4f6 !important; }
+.leaflet-control-attribution {
+  background: rgba(255,255,255,0.8) !important;
+  color: #9ca3af !important;
+  font-size: 10px !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #f3f4f6; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* Recharts */
+.recharts-tooltip-wrapper { outline: none !important; }
