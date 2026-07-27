@@ -35,3 +35,6 @@ pytest-cov
 python-dotenv   # for .env config
 tqdm         # progress bars
 loguru         # better logging (optional)
+
+matplotlib
+seaborn

@@ -75,7 +75,7 @@ def main(args):
         logger.info("Scoring full dataset...")
         scored = score_dataframe(df, artifacts)
 
-        out_path = "output/anomaly_scores.parquet"
+        out_path = "D:/COding/Slam/SLAM PROJECT/locointel/output"
         scored.to_parquet(out_path, index=False)
         logger.info(f"Anomaly scores saved to: {out_path}")
 
