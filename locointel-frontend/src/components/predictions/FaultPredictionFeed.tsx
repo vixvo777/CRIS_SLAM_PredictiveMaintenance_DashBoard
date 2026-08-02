@@ -46,24 +46,7 @@ const RISK_BG: Record<string, string> = {
   MEDIUM: "bg-amber-500/10 border-amber-500/30",
   LOW: "bg-green-500/10 border-green-500/30",
 };
-const FAULT_ICON: Record<string, string> = {
-  emergency_brake:     "🛑",
-  pantograph_fault:    "⚡",
-  vcb_fault:           "🔌",
-  traction_fault:      "⚙️",
-  power_fault:         "⚡",
-  communication_fault: "📡",
-  braking_fault:       "🛑",
-  cooling_fault:       "🌡️",
-  auxiliary_fault:     "🔧",
-  speed_sensor_fault:  "📍",
-  earth_fault:         "⚠️",
-  compressor_fault:    "💨",
-  battery_fault:       "🔋",
-  fire_alarm:          "🔥",
-  other:               "⚠️",
-  normal:              "✅",
-};
+
 const FAULT_NAME: Record<string, string> = {
   emergency_brake:     "Emergency Brake",
   pantograph_fault:    "Pantograph Fault",
@@ -84,9 +67,6 @@ const FAULT_NAME: Record<string, string> = {
 };
 
 function pct(p: number) { return `${Math.round(p * 100)}%`; }
-function faultLabel(c: string) {
-  return `${FAULT_ICON[c] ?? ""} ${FAULT_NAME[c] ?? c}`;
-}
 
 // ── Sub-components ────────────────────────────────────────────
 function RiskBadge({ level }: { level: string }) {
@@ -119,13 +99,13 @@ function ForecastCard({ event, onClick }: { event: ForecastEvent; onClick: () =>
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-base">{FAULT_ICON[event.fault_category] ?? "⚠️"}</span>
+            
             <span className="text-black font-semibold text-sm truncate">
               {FAULT_NAME[event.fault_category] ?? event.fault_category}
             </span>
           </div>
-          <div className="text-black text-xs">Loco {event.locoid}</div>
-          <div className="text-slate-500 text-[11px] mt-1">{event.window_label}</div>
+          <div className="text-slate-500/90-/ text-xs">Loco {event.locoid}</div>
+          <div className="text-slate-500/70 text-[11px] mt-1">{event.window_label}</div>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <RiskBadge level={event.risk_level} />
@@ -148,17 +128,17 @@ function ForecastCard({ event, onClick }: { event: ForecastEvent; onClick: () =>
 // ── Detail modal ──────────────────────────────────────────────
 function EventDetailModal({ event, onClose }: { event: ForecastEvent; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate/70 backdrop-blur-sm p-4">
       <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl p-6">
         <div className="flex items-start justify-between mb-5">
           <div>
-            <div className="text-2xl mb-1">{FAULT_ICON[event.fault_category] ?? "⚠️"}</div>
+            
             <div className="text-white font-bold text-lg">
               {FAULT_NAME[event.fault_category] ?? event.fault_category}
             </div>
             <div className="text-slate-400 text-sm">Loco {event.locoid}</div>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
+          <button onClick={onClose} className="text-slate-500 hover:text-black text-xl">✕</button>
         </div>
 
         {/* Probability */}
@@ -186,7 +166,7 @@ function EventDetailModal({ event, onClose }: { event: ForecastEvent; onClose: (
 
         {/* SHAP explanation */}
         {event.shap_explanation && (
-          <div className="mt-4 p-3 bg-slate-800/40 rounded-lg text-slate-300 text-xs leading-relaxed">
+          <div className="mt-4 p-3 bg-blue-800/40 rounded-lg text-slate-300 text-xs leading-relaxed">
             💡 {event.shap_explanation}
           </div>
         )}
@@ -314,7 +294,7 @@ export default function FaultPredictionFeed() {
       <div className="px-5 pt-4 pb-3 border-b border-slate-800 flex-shrink-0">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="text-black font-bold text-base">7-Day Fault Forecast</h2>
+            <h2 className="text-white font-bold text-base">7-Day Fault Forecast</h2>
             <p className="text-slate-500 text-xs mt-0.5">
               {forecast.length} predicted events across {fleet.length} locomotive{fleet.length !== 1 ? "s" : ""}
             </p>

@@ -13,26 +13,26 @@ import AnomalySensorChart from "./AnomalySensorChart";
 
 const SEVERITY_COLORS = { HIGH: "#ef4444", MEDIUM: "#f59e0b", LOW: "#64748b" };
 const SUBSYSTEM_ICONS: Record<string, string> = {
-  thermal:             "🌡️",
-  electrical:          "⚡",
-  braking:             "🛑",
-  traction:            "⚙️",
+  thermal:             "",
+  electrical:          "",
+  braking:             "",
+  traction:            "",
   // fault category icons (from anomaly events)
-  cooling_fault:       "🌡️",
-  power_fault:         "⚡",
-  braking_fault:       "🛑",
-  traction_fault:      "⚙️",
-  emergency_brake:     "🛑",
-  pantograph_fault:    "⚡",
-  vcb_fault:           "🔌",
-  communication_fault: "📡",
-  auxiliary_fault:     "🔧",
-  speed_sensor_fault:  "📍",
-  earth_fault:         "⚠️",
-  compressor_fault:    "💨",
-  battery_fault:       "🔋",
-  fire_alarm:          "🔥",
-  other:               "⚠️",
+  cooling_fault:       "",
+  power_fault:         "",
+  braking_fault:       "",
+  traction_fault:      "",
+  emergency_brake:     "",
+  pantograph_fault:    "",
+  vcb_fault:           "",
+  communication_fault: "",
+  auxiliary_fault:     "",
+  speed_sensor_fault:  "",
+  earth_fault:         "",
+  compressor_fault:    "",
+  battery_fault:       "",
+  fire_alarm:          "",
+  other:               "",
 };
 
 const SUBSYSTEM_LABEL: Record<string, string> = {
@@ -105,8 +105,7 @@ export default function AnomalyAlertFeed() {
             <div key={s.locoid}
               className="bg-sky-200/30 border border-blue rounded-xl p-3 cursor-pointer hover:border-yellow-600 hover:scale-[1.05] transition-colors"
               onClick={() => setSelected({ locoid: s.locoid, sensor: s.top_sensor })}>
-              <div className="text-xs text-slate-500 mb-1">Loco {s.locoid}</div>
-              // differnt from health score it is the score after pattern learning 
+              <div className="text-xs text-slate-500 mb-1">Loco {s.locoid}</div> 
               <div className="text-xl font-bold text-black">{Math.round(s.max_anomaly_score)}</div>
               <div className="text-xs text-slate-500">anomaly score</div>
               <div className="mt-2 text-xs text-amber-400">{s.anomaly_count_24h} events / 24h</div>
