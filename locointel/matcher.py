@@ -67,9 +67,3 @@ if __name__ == "__main__":
     FAULT_FILE = "tests/RMS_FAULTDATA.csv"
     
     calculate_match_rate_standalone(SIGNAL_FILE, FAULT_FILE, tolerance_sec=600)
-
-#if __name__ == "__main__":
-    # Put your exact file paths here
-  #  sig = "tests/Loco_process_signals_25092025_05102025.csv" 
-   # flt = "tests/Lotus_LocoFaultData_25092025_05102025.csv"
-  #  calculate_match_rate(sig, flt)
